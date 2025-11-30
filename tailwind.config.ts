@@ -13,6 +13,9 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        handwritten: ['Caveat', 'cursive'],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -47,6 +50,14 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        camera: {
+          body: "hsl(var(--camera-body))",
+          "body-light": "hsl(var(--camera-body-light))",
+        },
+        shutter: "hsl(var(--shutter-red))",
+        polaroid: "hsl(var(--polaroid-white))",
+        lens: "hsl(var(--lens-silver))",
+        timestamp: "hsl(var(--timestamp-ink))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
@@ -63,22 +74,22 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      boxShadow: {
+        camera: "0 20px 60px rgba(0,0,0,0.4), 0 8px 20px rgba(0,0,0,0.3)",
+        "camera-inner": "inset 0 2px 4px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.2)",
+        polaroid: "0 8px 24px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.08)",
+        "polaroid-hover": "0 12px 32px rgba(0,0,0,0.2), 0 4px 8px rgba(0,0,0,0.1)",
+        lens: "inset 0 4px 8px rgba(0,0,0,0.4), inset 0 -2px 4px rgba(255,255,255,0.1)",
+        "shutter-glow": "0 4px 12px rgba(229, 57, 53, 0.4), 0 0 0 3px rgba(229, 57, 53, 0.1)",
+      },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
         },
       },
       animation: {
