@@ -4,9 +4,7 @@ const Index = () => {
       {/* Header */}
       <header className="text-center mb-8">
         
-        <p className="text-sm text-muted-foreground font-serif">
-          ​Capture moments, print the vibe !                         
-        </p>
+        
       </header>
 
       {/* Camera */}
