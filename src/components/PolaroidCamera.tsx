@@ -21,6 +21,7 @@ export function PolaroidCamera() {
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   const [isFlipping, setIsFlipping] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
+  const [isCameraActive, setIsCameraActive] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>(() => {
     const saved = localStorage.getItem('polaroid-photos');
     return saved ? JSON.parse(saved) : [];
@@ -29,14 +30,27 @@ export function PolaroidCamera() {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
 
   // Save photos to localStorage
   useEffect(() => {
     localStorage.setItem('polaroid-photos', JSON.stringify(photos));
   }, [photos]);
 
+  // Auto-scroll to photo when it's being developed
+  useEffect(() => {
+    if (capturedPhoto && photoRef.current) {
+      setTimeout(() => {
+        photoRef.current?.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center' 
+        });
+      }, 600); // Wait for paper eject animation to start
+    }
+  }, [capturedPhoto]);
+
   const capturePhoto = useCallback(() => {
-    if (!videoRef.current || !canvasRef.current || isCapturing) return;
+    if (!videoRef.current || !canvasRef.current || isCapturing || !isCameraActive) return;
 
     setIsCapturing(true);
     
@@ -100,7 +114,7 @@ export function PolaroidCamera() {
 
       setIsCapturing(false);
     }, 100);
-  }, [isCapturing, flashEnabled]);
+  }, [isCapturing, flashEnabled, isCameraActive]);
 
   const handleRetake = () => {
     setCapturedPhoto(null);
@@ -124,6 +138,10 @@ export function PolaroidCamera() {
     link.click();
   };
 
+  const handleActivateCamera = () => {
+    setIsCameraActive(true);
+  };
+
   if (showGallery) {
     return (
       <PhotoGallery
@@ -135,97 +153,116 @@ export function PolaroidCamera() {
   }
 
   return (
-    <div className="relative flex flex-col items-center gap-6">
-      {/* Camera Body */}
+    <div className="relative flex flex-col items-center gap-8">
+      {/* Camera Body with 3D perspective */}
       <div
         className={cn(
-          "relative camera-body-gradient rounded-3xl p-6 shadow-camera",
-          "border border-foreground/10",
-          "w-[340px] sm:w-[380px] md:w-[420px]",
-          "transform perspective-[1000px] rotateX-[2deg]",
+          "relative camera-body-3d",
+          "w-[320px] sm:w-[360px] md:w-[400px]",
           isFlipping && "animate-camera-flip"
         )}
-        style={{
-          transform: 'perspective(1000px) rotateX(2deg)',
-        }}
       >
-        {/* Flash overlay */}
-        {showFlash && (
-          <div className="absolute inset-0 bg-white rounded-3xl animate-flash z-50 pointer-events-none" />
-        )}
+        {/* Main camera body */}
+        <div
+          className={cn(
+            "relative camera-body-gradient rounded-3xl p-6 shadow-camera",
+            "border border-foreground/10"
+          )}
+          style={{
+            transformStyle: 'preserve-3d',
+          }}
+        >
+          {/* Flash overlay */}
+          {showFlash && (
+            <div className="absolute inset-0 bg-white rounded-3xl animate-flash z-50 pointer-events-none" />
+          )}
 
-        {/* Top section */}
-        <div className="flex items-center justify-between mb-4">
-          {/* Film counter */}
-          <div className="bg-camera-body-light rounded px-2 py-1 shadow-camera-inner">
-            <span className="font-mono text-xs text-muted-foreground">{filmCount}</span>
-          </div>
+          {/* Top section */}
+          <div className="flex items-center justify-between mb-4">
+            {/* Film counter */}
+            <div className="bg-camera-body-light rounded px-2 py-1 shadow-camera-inner">
+              <span className="font-mono text-xs text-muted-foreground">{filmCount}</span>
+            </div>
 
-          {/* Flash indicator */}
-          <div className={cn(
-            "w-8 h-8 rounded-lg bg-camera-body-light shadow-camera-inner flex items-center justify-center",
-            flashEnabled && "ring-2 ring-accent/50"
-          )}>
+            {/* Flash indicator */}
             <div className={cn(
-              "w-4 h-4 rounded-sm",
-              flashEnabled 
-                ? "bg-gradient-to-br from-yellow-300 to-amber-500" 
-                : "bg-muted-foreground/30"
-            )} />
+              "w-8 h-8 rounded-lg bg-camera-body-light shadow-camera-inner flex items-center justify-center",
+              flashEnabled && "ring-2 ring-accent/50"
+            )}>
+              <div className={cn(
+                "w-4 h-4 rounded-sm",
+                flashEnabled 
+                  ? "bg-gradient-to-br from-yellow-300 to-amber-500" 
+                  : "bg-muted-foreground/30"
+              )} />
+            </div>
+
+            {/* Viewfinder */}
+            <div className="w-10 h-10 rounded-full bg-camera-body-light shadow-camera-inner flex items-center justify-center">
+              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 shadow-lens" />
+            </div>
           </div>
 
-          {/* Viewfinder */}
-          <div className="w-10 h-10 rounded-full bg-camera-body-light shadow-camera-inner flex items-center justify-center">
-            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 shadow-lens" />
+          {/* Lens Section */}
+          <div className="flex justify-center mb-4">
+            <CameraLens
+              videoRef={videoRef}
+              facingMode={facingMode}
+              isCapturing={isCapturing}
+              isActive={isCameraActive}
+              onActivate={handleActivateCamera}
+            />
+          </div>
+
+          {/* Controls Row */}
+          <div className="flex items-center justify-between px-4">
+            <ShutterButton onClick={capturePhoto} disabled={isCapturing || !!capturedPhoto || !isCameraActive} />
+            
+            <CameraControls
+              flashEnabled={flashEnabled}
+              onFlashToggle={() => setFlashEnabled(!flashEnabled)}
+              onFlipCamera={handleFlipCamera}
+              onOpenGallery={() => setShowGallery(true)}
+              galleryCount={photos.length}
+            />
+          </div>
+
+          {/* Rainbow Stripe */}
+          <div className="absolute left-1/2 -translate-x-1/2 bottom-20 w-2 h-20 rainbow-stripe rounded-full" />
+
+          {/* Bottom section - Branding */}
+          <div className="mt-6 pt-4 border-t border-foreground/5">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-medium tracking-wider text-muted-foreground/70">polaroid</span>
+              <span className="text-[10px] text-muted-foreground/50">NOW+</span>
+            </div>
           </div>
         </div>
 
-        {/* Lens Section */}
-        <div className="flex justify-center mb-4">
-          <CameraLens
-            videoRef={videoRef}
-            facingMode={facingMode}
-            isCapturing={isCapturing}
-          />
+        {/* 3D Front-leaning bottom part (film slot area) */}
+        <div 
+          className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-[85%] h-6 bg-camera-body rounded-b-2xl"
+          style={{
+            transform: 'translateX(-50%) perspective(500px) rotateX(-25deg)',
+            boxShadow: '0 8px 20px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.05)',
+          }}
+        >
+          {/* Paper slot */}
+          <div className="absolute top-1 left-1/2 -translate-x-1/2 w-[70%] h-2 bg-black/30 rounded-full" />
         </div>
-
-        {/* Controls Row */}
-        <div className="flex items-center justify-between px-4">
-          <ShutterButton onClick={capturePhoto} disabled={isCapturing || !!capturedPhoto} />
-          
-          <CameraControls
-            flashEnabled={flashEnabled}
-            onFlashToggle={() => setFlashEnabled(!flashEnabled)}
-            onFlipCamera={handleFlipCamera}
-            onOpenGallery={() => setShowGallery(true)}
-            galleryCount={photos.length}
-          />
-        </div>
-
-        {/* Rainbow Stripe */}
-        <div className="absolute left-1/2 -translate-x-1/2 bottom-20 w-2 h-20 rainbow-stripe rounded-full" />
-
-        {/* Bottom section - Branding */}
-        <div className="mt-6 pt-4 border-t border-foreground/5">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium tracking-wider text-muted-foreground/70">polaroid</span>
-            <span className="text-[10px] text-muted-foreground/50">NOW+</span>
-          </div>
-        </div>
-
-        {/* Paper Slot */}
-        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-[70%] h-3 bg-camera-body rounded-b-lg shadow-inner" />
       </div>
 
       {/* Captured Photo */}
       {capturedPhoto && (
-        <PolaroidPhoto
-          imageUrl={capturedPhoto}
-          isDeveloping={isDeveloping}
-          timestamp={new Date()}
-          onRetake={handleRetake}
-          onDownload={handleDownload}
-        />
+        <div ref={photoRef}>
+          <PolaroidPhoto
+            imageUrl={capturedPhoto}
+            isDeveloping={isDeveloping}
+            timestamp={new Date()}
+            onRetake={handleRetake}
+            onDownload={handleDownload}
+          />
+        </div>
       )}
 
       {/* Hidden canvas for capture */}
