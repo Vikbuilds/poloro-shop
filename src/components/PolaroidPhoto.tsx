@@ -20,20 +20,21 @@ export function PolaroidPhoto({
 
   return (
     <div className="flex flex-col items-center gap-5 animate-paper-eject">
-      {/* Polaroid Frame */}
+      {/* Polaroid Frame - Classic ratio with larger bottom border */}
       <div
         className={cn(
-          "polaroid-texture rounded-sm p-4 pb-12",
-          "w-[240px] sm:w-[260px] md:w-[280px]",
+          "polaroid-texture rounded-sm",
+          "w-[220px] sm:w-[240px] md:w-[260px]",
           "shadow-polaroid hover:shadow-polaroid-hover",
           "transition-shadow duration-300"
         )}
         style={{
           transform: 'rotate(-1.2deg)',
+          padding: '12px 12px 48px 12px',
         }}
       >
-        {/* Photo container */}
-        <div className="relative aspect-[4/3] overflow-hidden bg-slate-200">
+        {/* Photo container - Portrait aspect ratio like real Polaroid */}
+        <div className="relative aspect-[3/4] overflow-hidden bg-slate-200">
           {/* Photo image */}
           <img
             src={imageUrl}
@@ -60,11 +61,11 @@ export function PolaroidPhoto({
           )}
         </div>
 
-        {/* Timestamp */}
-        <div className="absolute bottom-3 left-4 right-4">
+        {/* Timestamp in the white border area */}
+        <div className="mt-3">
           <p 
             className={cn(
-              "font-handwritten text-sm text-timestamp tracking-wide",
+              "font-handwritten text-sm text-timestamp tracking-wide text-center",
               isDeveloping && "opacity-0",
               !isDeveloping && "animate-fade-in-up"
             )}
