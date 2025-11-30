@@ -127,9 +127,7 @@ export function PolaroidCamera() {
           </div>
 
           {/* Flash indicator */}
-          <div className={cn("w-8 h-8 rounded-lg bg-camera-body-light shadow-camera-inner flex items-center justify-center", flashEnabled && "ring-2 ring-accent/50")}>
-            <div className={cn("w-4 h-4 rounded-sm", flashEnabled ? "bg-gradient-to-br from-yellow-300 to-amber-500" : "bg-muted-foreground/30")} />
-          </div>
+          
 
           {/* Viewfinder */}
           <div className="w-10 h-10 rounded-full bg-camera-body-light shadow-camera-inner flex items-center justify-center">
