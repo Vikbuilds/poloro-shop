@@ -143,10 +143,10 @@ export function PolaroidCamera() {
         </div>
 
         {/* Controls Row */}
-        <div className="flex items-center justify-between mx-0 px-0 shadow-none my-[51px]">
+        <div className="flex items-center justify-between mx-0 shadow-none px-[7px] py-0 my-[52px]">
           <ShutterButton onClick={capturePhoto} disabled={isCapturing || !!capturedPhoto} />
           
-          <CameraControls flashEnabled={flashEnabled} onFlashToggle={() => setFlashEnabled(!flashEnabled)} onFlipCamera={handleFlipCamera} onOpenGallery={() => setShowGallery(true)} galleryCount={photos.length} />
+          <CameraControls flashEnabled={flashEnabled} onFlashToggle={() => setFlashEnabled(!flashEnabled)} onFlipCamera={handleFlipCamera} onOpenGallery={() => setShowGallery(true)} galleryCount={photos.length} className="my-0" />
         </div>
 
         {/* Rainbow Stripe */}
