@@ -5,9 +5,12 @@ const Index = () => {
     <main className="min-h-screen bg-background flex flex-col items-center justify-center p-4 sm:p-8">
       {/* Header */}
       <header className="text-center mb-8">
-        <h1 className="font-handwritten text-3xl sm:text-4xl md:text-5xl text-foreground mb-2 leading-relaxed">
-          Tap the lens to take a polaroid of yourself!
+        <h1 className="text-2xl sm:text-3xl font-semibold text-foreground mb-2 tracking-tight">
+          Instant Camera
         </h1>
+        <p className="text-sm text-muted-foreground">
+          Capture moments, watch them develop
+        </p>
       </header>
 
       {/* Camera */}

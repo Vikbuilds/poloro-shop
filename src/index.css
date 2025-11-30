@@ -129,12 +129,6 @@
     );
   }
 
-  /* 3D Camera body with forward-leaning perspective */
-  .camera-body-3d {
-    transform: perspective(1000px) rotateX(4deg);
-    transform-style: preserve-3d;
-  }
-
   /* Lens metallic ring */
   .lens-ring {
     background: linear-gradient(
