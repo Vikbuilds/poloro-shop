@@ -196,13 +196,13 @@ export function PolaroidCamera() {
           "relative camera-body-gradient rounded-3xl p-6 shadow-camera",
           "border border-foreground/10",
           "w-[340px] sm:w-[380px] md:w-[420px]",
-          "transition-transform duration-[1500ms] ease-out",
-          isPrinting && "translate-y-[-60px]",
+          "transition-transform duration-[2500ms] ease-out",
+          isPrinting && "translate-y-[-350px]",
           isFlipping && "animate-camera-flip"
         )} 
         style={{
           transform: isPrinting 
-            ? 'perspective(1000px) rotateX(2deg) translateY(-60px)' 
+            ? 'perspective(1000px) rotateX(2deg) translateY(-350px)' 
             : 'perspective(1000px) rotateX(2deg)'
         }}
       >
@@ -236,8 +236,8 @@ export function PolaroidCamera() {
           />
         </div>
 
-        {/* Rainbow Stripe */}
-        <div className="absolute left-1/2 -translate-x-1/2 bottom-20 w-2 h-20 rainbow-stripe rounded-full my-[60px]" />
+        {/* Rainbow Stripe - horizontal line below shutter */}
+        <div className="w-full h-1 rainbow-stripe mt-2" />
 
         {/* Bottom section - Branding */}
         <div className="mt-6 pt-4 border-t border-foreground/5">

@@ -27,8 +27,6 @@ export function DownloadMenu({
   polaroidUrl,
   onClose
 }: DownloadMenuProps) {
-  const [customWidth, setCustomWidth] = useState(1200);
-  const [customHeight, setCustomHeight] = useState(1500);
   const [isProcessing, setIsProcessing] = useState(false);
   const generateResizedImage = (width: number, height: number): Promise<string> => {
     return new Promise(resolve => {
@@ -56,14 +54,14 @@ export function DownloadMenu({
   };
   const handleShare = async () => {
     try {
-      const response = await fetch(polaroidUrl);
-      const blob = await response.blob();
+      // Convert base64 to blob
+      const base64Response = await fetch(polaroidUrl);
+      const blob = await base64Response.blob();
       const file = new File([blob], `polaroid-${Date.now()}.jpg`, {
         type: 'image/jpeg'
       });
-      if (navigator.share && navigator.canShare({
-        files: [file]
-      })) {
+
+      if (navigator.share && navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
           title: 'My Polaroid Photo',
@@ -72,16 +70,23 @@ export function DownloadMenu({
       } else if (navigator.share) {
         await navigator.share({
           title: 'My Polaroid Photo',
-          text: 'Check out my Polaroid photo!',
-          url: polaroidUrl
+          text: 'Check out my Polaroid photo!'
         });
       } else {
-        // Fallback: copy to clipboard
-        await navigator.clipboard.writeText(polaroidUrl);
-        alert('Image URL copied to clipboard!');
+        // Fallback: copy image to clipboard
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({ 'image/png': blob })
+          ]);
+          alert('Image copied to clipboard!');
+        } catch {
+          alert('Sharing not supported on this device');
+        }
       }
     } catch (error) {
-      console.log('Share cancelled or failed:', error);
+      if ((error as Error).name !== 'AbortError') {
+        console.log('Share failed:', error);
+      }
     }
   };
   return <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -105,20 +110,6 @@ export function DownloadMenu({
                 {preset.width} × {preset.height}
               </span>
             </button>)}
-        </div>
-
-        {/* Custom Size */}
-        <div className="mb-6">
-          <p className="text-sm text-muted-foreground font-medium mb-3">Custom Size</p>
-          <div className="flex items-center gap-2 mb-3">
-            <input type="number" value={customWidth} onChange={e => setCustomWidth(Math.max(100, parseInt(e.target.value) || 100))} className="flex-1 px-3 py-2 rounded-lg bg-secondary text-secondary-foreground text-center text-sm border border-border focus:outline-none focus:ring-2 focus:ring-ring" min={100} max={4000} />
-            <span className="text-muted-foreground">×</span>
-            <input type="number" value={customHeight} onChange={e => setCustomHeight(Math.max(100, parseInt(e.target.value) || 100))} className="flex-1 px-3 py-2 rounded-lg bg-secondary text-secondary-foreground text-center text-sm border border-border focus:outline-none focus:ring-2 focus:ring-ring" min={100} max={5000} />
-          </div>
-          <button onClick={() => handleDownload(customWidth, customHeight, 'custom')} disabled={isProcessing} className={cn("w-full flex items-center justify-center gap-2 p-3 rounded-xl", "bg-primary text-primary-foreground", "hover:bg-primary/90 transition-colors", "disabled:opacity-50 disabled:cursor-not-allowed")}>
-            <Download className="w-4 h-4" />
-            
-          </button>
         </div>
 
         {/* Share Button */}
