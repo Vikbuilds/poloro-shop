@@ -184,14 +184,6 @@ export function PolaroidCamera() {
     }, 200);
   };
 
-  const handleDownload = () => {
-    if (!capturedPhoto) return;
-    const link = document.createElement('a');
-    link.href = capturedPhoto.polaroid;
-    link.download = `polaroid-${Date.now()}.jpg`;
-    link.click();
-  };
-
   if (showGallery) {
     return <PhotoGallery photos={photos} onClose={() => setShowGallery(false)} onDelete={id => setPhotos(prev => prev.filter(p => p.id !== id))} />;
   }
@@ -204,7 +196,7 @@ export function PolaroidCamera() {
           "relative camera-body-gradient rounded-3xl p-6 shadow-camera",
           "border border-foreground/10",
           "w-[340px] sm:w-[380px] md:w-[420px]",
-          "transition-transform duration-700 ease-out",
+          "transition-transform duration-[1500ms] ease-out",
           isPrinting && "translate-y-[-60px]",
           isFlipping && "animate-camera-flip"
         )} 
@@ -273,7 +265,6 @@ export function PolaroidCamera() {
             isDeveloping={isDeveloping} 
             timestamp={new Date()} 
             onRetake={handleRetake} 
-            onDownload={handleDownload} 
           />
         </div>
       )}
