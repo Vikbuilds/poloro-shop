@@ -108,18 +108,7 @@ export function DownloadMenu({
         </div>
 
         {/* Custom Size */}
-        <div className="mb-6">
-          <p className="text-sm text-muted-foreground font-medium mb-3">Custom Size</p>
-          <div className="flex items-center gap-2 mb-3">
-            <input type="number" value={customWidth} onChange={e => setCustomWidth(Math.max(100, parseInt(e.target.value) || 100))} className="flex-1 px-3 py-2 rounded-lg bg-secondary text-secondary-foreground text-center text-sm border border-border focus:outline-none focus:ring-2 focus:ring-ring" min={100} max={4000} />
-            <span className="text-muted-foreground">×</span>
-            <input type="number" value={customHeight} onChange={e => setCustomHeight(Math.max(100, parseInt(e.target.value) || 100))} className="flex-1 px-3 py-2 rounded-lg bg-secondary text-secondary-foreground text-center text-sm border border-border focus:outline-none focus:ring-2 focus:ring-ring" min={100} max={5000} />
-          </div>
-          <button onClick={() => handleDownload(customWidth, customHeight, 'custom')} disabled={isProcessing} className={cn("w-full flex items-center justify-center gap-2 p-3 rounded-xl", "bg-primary text-primary-foreground", "hover:bg-primary/90 transition-colors", "disabled:opacity-50 disabled:cursor-not-allowed")}>
-            <Download className="w-4 h-4" />
-            
-          </button>
-        </div>
+        
 
         {/* Share Button */}
         <button onClick={handleShare} className={cn("w-full flex items-center justify-center gap-2 p-3 rounded-xl", "bg-accent text-accent-foreground", "hover:bg-accent/90 transition-colors")}>
