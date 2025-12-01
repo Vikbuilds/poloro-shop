@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 
 interface PolaroidPhotoProps {
   imageUrl: string;
+  polaroidUrl: string;
   isDeveloping: boolean;
   timestamp: Date;
   onRetake: () => void;
@@ -11,6 +12,7 @@ interface PolaroidPhotoProps {
 
 export function PolaroidPhoto({
   imageUrl,
+  polaroidUrl,
   isDeveloping,
   timestamp,
   onRetake,
