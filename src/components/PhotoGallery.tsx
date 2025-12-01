@@ -15,7 +15,7 @@ export function PhotoGallery({ photos, onClose, onDelete }: PhotoGalleryProps) {
 
   const handleDownload = (photo: Photo) => {
     const link = document.createElement('a');
-    link.href = photo.dataUrl;
+    link.href = photo.polaroidUrl || photo.dataUrl;
     link.download = `polaroid-${photo.id}.jpg`;
     link.click();
   };
