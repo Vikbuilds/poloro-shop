@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { DownloadMenu } from './DownloadMenu';
 
 interface PolaroidPhotoProps {
   imageUrl: string;
@@ -7,7 +9,6 @@ interface PolaroidPhotoProps {
   isDeveloping: boolean;
   timestamp: Date;
   onRetake: () => void;
-  onDownload: () => void;
 }
 
 export function PolaroidPhoto({
@@ -16,8 +17,8 @@ export function PolaroidPhoto({
   isDeveloping,
   timestamp,
   onRetake,
-  onDownload,
 }: PolaroidPhotoProps) {
+  const [showDownloadMenu, setShowDownloadMenu] = useState(false);
   const formattedDate = format(timestamp, "MMM dd, yyyy • hh:mm a");
 
   return (
@@ -100,7 +101,7 @@ export function PolaroidPhoto({
           </button>
           
           <button
-            onClick={onDownload}
+            onClick={() => setShowDownloadMenu(true)}
             className={cn(
               "px-6 py-2.5 rounded-full",
               "bg-transparent border-2 border-primary text-primary",
@@ -117,6 +118,14 @@ export function PolaroidPhoto({
             </svg>
           </button>
         </div>
+      )}
+
+      {/* Download Menu Modal */}
+      {showDownloadMenu && (
+        <DownloadMenu 
+          polaroidUrl={polaroidUrl} 
+          onClose={() => setShowDownloadMenu(false)} 
+        />
       )}
     </div>
   );
