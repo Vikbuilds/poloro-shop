@@ -189,7 +189,7 @@ export function PolaroidCamera() {
   }
 
   return (
-    <div className="relative flex flex-col items-center gap-6">
+    <div className="relative flex flex-col items-center gap-2">
       {/* Camera Body */}
       <div 
         className={cn(
@@ -197,12 +197,12 @@ export function PolaroidCamera() {
           "border border-foreground/10",
           "w-[340px] sm:w-[380px] md:w-[420px]",
           "transition-transform duration-[3000ms] ease-out",
-          isPrinting && "translate-y-[-300px]",
+          isPrinting && "translate-y-[-180px]",
           isFlipping && "animate-camera-flip"
         )} 
         style={{
           transform: isPrinting 
-            ? 'perspective(1000px) rotateX(2deg) translateY(-300px)' 
+            ? 'perspective(1000px) rotateX(2deg) translateY(-180px)' 
             : 'perspective(1000px) rotateX(2deg)'
         }}
       >
