@@ -4,9 +4,11 @@ import { ShutterButton } from './ShutterButton';
 import { CameraControls } from './CameraControls';
 import { PolaroidPhoto } from './PolaroidPhoto';
 import { PhotoGallery } from './PhotoGallery';
+import { FilterSelector } from './FilterSelector';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useCameraSounds } from '@/hooks/useCameraSounds';
+import { applyPolaroidFilter, FilterType } from '@/utils/polaroidFilters';
 
 export interface Photo {
   id: string;
@@ -34,6 +36,7 @@ export function PolaroidCamera() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const polaroidCanvasRef = useRef<HTMLCanvasElement>(null);
   const { playShutterSound, playPaperEjectionSound } = useCameraSounds();
+  const [selectedFilter, setSelectedFilter] = useState<FilterType>('none');
 
   useEffect(() => {
     localStorage.setItem('polaroid-photos', JSON.stringify(photos));
@@ -133,19 +136,9 @@ export function PolaroidCamera() {
     canvas.height = video.videoHeight || 480;
     ctx.drawImage(video, 0, 0);
 
-    // Apply warm Polaroid filter
+    // Apply selected Polaroid filter
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const data = imageData.data;
-    for (let i = 0; i < data.length; i += 4) {
-      data[i] = Math.min(255, data[i] * 1.05);
-      data[i + 1] = Math.min(255, data[i + 1] * 1.02);
-      data[i + 2] = Math.max(0, data[i + 2] * 0.95);
-      if (flashEnabled) {
-        data[i] = Math.min(255, data[i] * 1.15);
-        data[i + 1] = Math.min(255, data[i + 1] * 1.15);
-        data[i + 2] = Math.min(255, data[i + 2] * 1.15);
-      }
-    }
+    applyPolaroidFilter(imageData, selectedFilter, flashEnabled);
     ctx.putImageData(imageData, 0, 0);
     const rawDataUrl = canvas.toDataURL('image/jpeg', 0.92);
     const timestamp = new Date();
@@ -176,7 +169,7 @@ export function PolaroidCamera() {
       
       setIsCapturing(false);
     }, 100);
-  }, [isCapturing, flashEnabled, generatePolaroidImage, playShutterSound, playPaperEjectionSound]);
+  }, [isCapturing, flashEnabled, selectedFilter, generatePolaroidImage, playShutterSound, playPaperEjectionSound]);
 
   const handleRetake = () => {
     setCapturedPhoto(null);
@@ -235,13 +228,19 @@ export function PolaroidCamera() {
         {/* Controls Row */}
         <div className="flex items-center justify-between mx-0 shadow-none px-[7px] py-0 my-[52px]">
           <ShutterButton onClick={capturePhoto} disabled={isCapturing || !!capturedPhoto} />
-          <CameraControls 
-            flashEnabled={flashEnabled} 
-            onFlashToggle={() => setFlashEnabled(!flashEnabled)} 
-            onFlipCamera={handleFlipCamera} 
-            onOpenGallery={() => setShowGallery(true)} 
-            galleryCount={photos.length} 
-          />
+          <div className="flex items-center gap-2">
+            <FilterSelector 
+              selectedFilter={selectedFilter}
+              onFilterChange={setSelectedFilter}
+            />
+            <CameraControls 
+              flashEnabled={flashEnabled} 
+              onFlashToggle={() => setFlashEnabled(!flashEnabled)} 
+              onFlipCamera={handleFlipCamera} 
+              onOpenGallery={() => setShowGallery(true)} 
+              galleryCount={photos.length} 
+            />
+          </div>
         </div>
 
         {/* Rainbow Stripe */}
