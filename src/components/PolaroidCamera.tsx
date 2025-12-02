@@ -6,6 +6,7 @@ import { PolaroidPhoto } from './PolaroidPhoto';
 import { PhotoGallery } from './PhotoGallery';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { useCameraSounds } from '@/hooks/useCameraSounds';
 
 export interface Photo {
   id: string;
@@ -32,6 +33,7 @@ export function PolaroidCamera() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const polaroidCanvasRef = useRef<HTMLCanvasElement>(null);
+  const { playShutterSound, playPaperEjectionSound } = useCameraSounds();
 
   useEffect(() => {
     localStorage.setItem('polaroid-photos', JSON.stringify(photos));
@@ -114,6 +116,9 @@ export function PolaroidCamera() {
     if (!videoRef.current || !canvasRef.current || isCapturing) return;
     setIsCapturing(true);
 
+    // Play shutter sound
+    playShutterSound();
+
     if (flashEnabled) {
       setShowFlash(true);
       setTimeout(() => setShowFlash(false), 200);
@@ -149,6 +154,9 @@ export function PolaroidCamera() {
     const polaroidDataUrl = await generatePolaroidImage(rawDataUrl, timestamp);
 
     setTimeout(() => {
+      // Play paper ejection sound
+      playPaperEjectionSound();
+      
       setIsPrinting(true);
       setCapturedPhoto({ raw: rawDataUrl, polaroid: polaroidDataUrl });
       setIsDeveloping(true);
@@ -168,7 +176,7 @@ export function PolaroidCamera() {
       
       setIsCapturing(false);
     }, 100);
-  }, [isCapturing, flashEnabled, generatePolaroidImage]);
+  }, [isCapturing, flashEnabled, generatePolaroidImage, playShutterSound, playPaperEjectionSound]);
 
   const handleRetake = () => {
     setCapturedPhoto(null);
