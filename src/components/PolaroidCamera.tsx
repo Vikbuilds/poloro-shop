@@ -196,13 +196,13 @@ export function PolaroidCamera() {
           "relative camera-body-gradient rounded-3xl p-6 shadow-camera",
           "border border-foreground/10",
           "w-[340px] sm:w-[380px] md:w-[420px]",
-          "transition-transform duration-[1500ms] ease-out",
-          isPrinting && "translate-y-[-60px]",
+          "transition-transform duration-[3000ms] ease-out",
+          isPrinting && "translate-y-[-300px]",
           isFlipping && "animate-camera-flip"
         )} 
         style={{
           transform: isPrinting 
-            ? 'perspective(1000px) rotateX(2deg) translateY(-60px)' 
+            ? 'perspective(1000px) rotateX(2deg) translateY(-300px)' 
             : 'perspective(1000px) rotateX(2deg)'
         }}
       >
