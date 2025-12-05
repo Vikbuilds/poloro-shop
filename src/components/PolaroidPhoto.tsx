@@ -22,7 +22,7 @@ export function PolaroidPhoto({
   const formattedDate = format(timestamp, "MMM dd, yyyy • hh:mm a");
 
   return (
-    <div className="flex flex-col items-center gap-5 animate-paper-eject">
+    <div className="flex flex-col items-center gap-5">
       {/* Polaroid Frame */}
       <div
         className={cn(

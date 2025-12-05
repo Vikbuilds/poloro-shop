@@ -195,13 +195,10 @@ export function PolaroidCamera() {
           "border border-foreground/10",
           "w-[340px] sm:w-[380px] md:w-[420px]",
           "transition-transform duration-[3000ms] ease-out",
-          isPrinting && "translate-y-[-180px]",
           isFlipping && "animate-camera-flip"
         )} 
         style={{
-          transform: isPrinting 
-            ? 'perspective(1000px) rotateX(2deg) translateY(-180px)' 
-            : 'perspective(1000px) rotateX(2deg)'
+          transform: 'perspective(1000px) rotateX(2deg)'
         }}
       >
         {/* Flash overlay */}
@@ -255,21 +252,22 @@ export function PolaroidCamera() {
         <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-[70%] h-3 bg-camera-body rounded-b-lg shadow-inner" />
       </div>
 
-      {/* Captured Photo - slides up from below camera */}
+      {/* Captured Photo - emerges smoothly from slot */}
       {capturedPhoto && (
-        <div 
-          className={cn(
-            "transition-all duration-700 ease-out",
-            isPrinting ? "animate-polaroid-print" : ""
-          )}
-        >
-          <PolaroidPhoto 
-            imageUrl={capturedPhoto.raw}
-            polaroidUrl={capturedPhoto.polaroid}
-            isDeveloping={isDeveloping} 
-            timestamp={new Date()} 
-            onRetake={handleRetake} 
-          />
+        <div className="overflow-hidden" style={{ height: isPrinting ? '500px' : 'auto' }}>
+          <div 
+            className={cn(
+              isPrinting && "animate-polaroid-emerge"
+            )}
+          >
+            <PolaroidPhoto 
+              imageUrl={capturedPhoto.raw}
+              polaroidUrl={capturedPhoto.polaroid}
+              isDeveloping={isDeveloping} 
+              timestamp={new Date()} 
+              onRetake={handleRetake} 
+            />
+          </div>
         </div>
       )}
 
