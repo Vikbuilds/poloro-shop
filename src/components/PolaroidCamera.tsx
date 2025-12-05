@@ -35,7 +35,7 @@ export function PolaroidCamera() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const polaroidCanvasRef = useRef<HTMLCanvasElement>(null);
-  const { playShutterSound, playPaperEjectionSound } = useCameraSounds();
+  const { playShutterSound } = useCameraSounds();
   const [selectedFilter, setSelectedFilter] = useState<FilterType>('none');
 
   useEffect(() => {
@@ -147,9 +147,6 @@ export function PolaroidCamera() {
     const polaroidDataUrl = await generatePolaroidImage(rawDataUrl, timestamp);
 
     setTimeout(() => {
-      // Play paper ejection sound
-      playPaperEjectionSound();
-      
       setIsPrinting(true);
       setCapturedPhoto({ raw: rawDataUrl, polaroid: polaroidDataUrl });
       setIsDeveloping(true);
@@ -169,7 +166,7 @@ export function PolaroidCamera() {
       
       setIsCapturing(false);
     }, 100);
-  }, [isCapturing, flashEnabled, selectedFilter, generatePolaroidImage, playShutterSound, playPaperEjectionSound]);
+  }, [isCapturing, flashEnabled, selectedFilter, generatePolaroidImage, playShutterSound]);
 
   const handleRetake = () => {
     setCapturedPhoto(null);
