@@ -9,17 +9,18 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useCameraSounds } from '@/hooks/useCameraSounds';
 import { applyPolaroidFilter, FilterType } from '@/utils/polaroidFilters';
-
 export interface Photo {
   id: string;
   dataUrl: string;
   polaroidUrl: string;
   timestamp: Date;
 }
-
 export function PolaroidCamera() {
   const [isCapturing, setIsCapturing] = useState(false);
-  const [capturedPhoto, setCapturedPhoto] = useState<{ raw: string; polaroid: string } | null>(null);
+  const [capturedPhoto, setCapturedPhoto] = useState<{
+    raw: string;
+    polaroid: string;
+  } | null>(null);
   const [isDeveloping, setIsDeveloping] = useState(false);
   const [filmCount, setFilmCount] = useState(1000);
   const [flashEnabled, setFlashEnabled] = useState(false);
@@ -35,49 +36,47 @@ export function PolaroidCamera() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const polaroidCanvasRef = useRef<HTMLCanvasElement>(null);
-  const { playShutterSound } = useCameraSounds();
+  const {
+    playShutterSound
+  } = useCameraSounds();
   const [selectedFilter, setSelectedFilter] = useState<FilterType>('none');
-
   useEffect(() => {
     localStorage.setItem('polaroid-photos', JSON.stringify(photos));
   }, [photos]);
-
   const generatePolaroidImage = useCallback((imageDataUrl: string, timestamp: Date): Promise<string> => {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       const img = new Image();
       img.onload = () => {
         const canvas = polaroidCanvasRef.current;
         if (!canvas) return resolve(imageDataUrl);
-        
+
         // Polaroid dimensions (3.5" x 4.2" ratio = ~0.833)
         const polaroidWidth = 600;
         const polaroidHeight = 720;
         const borderSide = 40;
         const borderTop = 40;
         const borderBottom = 100;
-        const photoWidth = polaroidWidth - (borderSide * 2);
+        const photoWidth = polaroidWidth - borderSide * 2;
         const photoHeight = polaroidHeight - borderTop - borderBottom;
-        
         canvas.width = polaroidWidth;
         canvas.height = polaroidHeight;
         const ctx = canvas.getContext('2d');
         if (!ctx) return resolve(imageDataUrl);
-        
+
         // White background (Polaroid frame)
         ctx.fillStyle = '#FEFEFA';
         ctx.fillRect(0, 0, polaroidWidth, polaroidHeight);
-        
+
         // Add subtle texture/shadow to frame
         ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
         ctx.shadowBlur = 2;
         ctx.shadowOffsetX = 0;
         ctx.shadowOffsetY = 1;
-        
+
         // Draw the photo centered
         const imgAspect = img.width / img.height;
         const frameAspect = photoWidth / photoHeight;
         let drawWidth, drawHeight, drawX, drawY;
-        
         if (imgAspect > frameAspect) {
           drawHeight = photoHeight;
           drawWidth = photoHeight * imgAspect;
@@ -89,7 +88,7 @@ export function PolaroidCamera() {
           drawX = borderSide;
           drawY = borderTop - (drawHeight - photoHeight) / 2;
         }
-        
+
         // Clip to photo area
         ctx.save();
         ctx.beginPath();
@@ -97,41 +96,36 @@ export function PolaroidCamera() {
         ctx.clip();
         ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
         ctx.restore();
-        
+
         // Reset shadow
         ctx.shadowColor = 'transparent';
         ctx.shadowBlur = 0;
-        
+
         // Add timestamp in handwritten style
         ctx.font = '24px Caveat, cursive';
         ctx.fillStyle = '#2a2a2a';
         ctx.textAlign = 'left';
         const formattedDate = format(timestamp, "MMM dd, yyyy • hh:mm a");
         ctx.fillText(formattedDate, borderSide + 10, polaroidHeight - 35);
-        
         resolve(canvas.toDataURL('image/jpeg', 0.95));
       };
       img.src = imageDataUrl;
     });
   }, []);
-
   const capturePhoto = useCallback(async () => {
     if (!videoRef.current || !canvasRef.current || isCapturing) return;
     setIsCapturing(true);
 
     // Play shutter sound
     playShutterSound();
-
     if (flashEnabled) {
       setShowFlash(true);
       setTimeout(() => setShowFlash(false), 200);
     }
-
     const video = videoRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
     canvas.width = video.videoWidth || 640;
     canvas.height = video.videoHeight || 480;
     ctx.drawImage(video, 0, 0);
@@ -145,13 +139,14 @@ export function PolaroidCamera() {
 
     // Generate Polaroid framed image
     const polaroidDataUrl = await generatePolaroidImage(rawDataUrl, timestamp);
-
     setTimeout(() => {
       setIsPrinting(true);
-      setCapturedPhoto({ raw: rawDataUrl, polaroid: polaroidDataUrl });
+      setCapturedPhoto({
+        raw: rawDataUrl,
+        polaroid: polaroidDataUrl
+      });
       setIsDeveloping(true);
       setFilmCount(prev => Math.max(0, prev - 1));
-
       setTimeout(() => {
         setIsDeveloping(false);
         setIsPrinting(false);
@@ -163,17 +158,14 @@ export function PolaroidCamera() {
         };
         setPhotos(prev => [newPhoto, ...prev]);
       }, 3500);
-      
       setIsCapturing(false);
     }, 100);
   }, [isCapturing, flashEnabled, selectedFilter, generatePolaroidImage, playShutterSound]);
-
   const handleRetake = () => {
     setCapturedPhoto(null);
     setIsDeveloping(false);
     setIsPrinting(false);
   };
-
   const handleFlipCamera = () => {
     setIsFlipping(true);
     setTimeout(() => {
@@ -181,26 +173,14 @@ export function PolaroidCamera() {
       setIsFlipping(false);
     }, 200);
   };
-
   if (showGallery) {
     return <PhotoGallery photos={photos} onClose={() => setShowGallery(false)} onDelete={id => setPhotos(prev => prev.filter(p => p.id !== id))} />;
   }
-
-  return (
-    <div className="relative flex flex-col items-center gap-2">
+  return <div className="relative flex flex-col items-center gap-2">
       {/* Camera Body */}
-      <div 
-        className={cn(
-          "relative camera-body-gradient rounded-3xl p-6 shadow-camera",
-          "border border-foreground/10",
-          "w-[340px] sm:w-[380px] md:w-[420px]",
-          "transition-transform duration-[3000ms] ease-out",
-          isFlipping && "animate-camera-flip"
-        )} 
-        style={{
-          transform: 'perspective(1000px) rotateX(2deg)'
-        }}
-      >
+      <div className={cn("relative camera-body-gradient rounded-3xl p-6 shadow-camera", "border border-foreground/10", "w-[340px] sm:w-[380px] md:w-[420px]", "transition-transform duration-[3000ms] ease-out", isFlipping && "animate-camera-flip")} style={{
+      transform: 'perspective(1000px) rotateX(2deg)'
+    }}>
         {/* Flash overlay */}
         {showFlash && <div className="absolute inset-0 bg-white rounded-3xl animate-flash z-50 pointer-events-none" />}
 
@@ -223,17 +203,8 @@ export function PolaroidCamera() {
         <div className="flex items-center justify-between mx-0 shadow-none px-[7px] py-0 my-[52px]">
           <ShutterButton onClick={capturePhoto} disabled={isCapturing || !!capturedPhoto} />
           <div className="flex items-center gap-2">
-            <FilterSelector 
-              selectedFilter={selectedFilter}
-              onFilterChange={setSelectedFilter}
-            />
-            <CameraControls 
-              flashEnabled={flashEnabled} 
-              onFlashToggle={() => setFlashEnabled(!flashEnabled)} 
-              onFlipCamera={handleFlipCamera} 
-              onOpenGallery={() => setShowGallery(true)} 
-              galleryCount={photos.length} 
-            />
+            <FilterSelector selectedFilter={selectedFilter} onFilterChange={setSelectedFilter} />
+            <CameraControls flashEnabled={flashEnabled} onFlashToggle={() => setFlashEnabled(!flashEnabled)} onFlipCamera={handleFlipCamera} onOpenGallery={() => setShowGallery(true)} galleryCount={photos.length} />
           </div>
         </div>
 
@@ -243,7 +214,7 @@ export function PolaroidCamera() {
         {/* Bottom section - Branding */}
         <div className="mt-6 pt-4 border-t border-foreground/5">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium tracking-wider text-muted-foreground/70">polaroid</span>
+            <span className="text-xs font-medium tracking-wider text-muted-foreground/70">poloro</span>
             <span className="text-[10px] text-muted-foreground/50">NOW+</span>
           </div>
         </div>
@@ -253,27 +224,16 @@ export function PolaroidCamera() {
       </div>
 
       {/* Captured Photo - emerges smoothly from slot */}
-      {capturedPhoto && (
-        <div className="overflow-hidden" style={{ height: isPrinting ? '500px' : 'auto' }}>
-          <div 
-            className={cn(
-              isPrinting && "animate-polaroid-emerge"
-            )}
-          >
-            <PolaroidPhoto 
-              imageUrl={capturedPhoto.raw}
-              polaroidUrl={capturedPhoto.polaroid}
-              isDeveloping={isDeveloping} 
-              timestamp={new Date()} 
-              onRetake={handleRetake} 
-            />
+      {capturedPhoto && <div className="overflow-hidden" style={{
+      height: isPrinting ? '500px' : 'auto'
+    }}>
+          <div className={cn(isPrinting && "animate-polaroid-emerge")}>
+            <PolaroidPhoto imageUrl={capturedPhoto.raw} polaroidUrl={capturedPhoto.polaroid} isDeveloping={isDeveloping} timestamp={new Date()} onRetake={handleRetake} />
           </div>
-        </div>
-      )}
+        </div>}
 
       {/* Hidden canvases for capture */}
       <canvas ref={canvasRef} className="hidden" />
       <canvas ref={polaroidCanvasRef} className="hidden" />
-    </div>
-  );
+    </div>;
 }
