@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { DownloadMenu } from './DownloadMenu';
+import { Pencil } from 'lucide-react';
 
 interface PolaroidPhotoProps {
   imageUrl: string;
@@ -9,6 +10,7 @@ interface PolaroidPhotoProps {
   isDeveloping: boolean;
   timestamp: Date;
   onRetake: () => void;
+  onCaptionChange?: (caption: string) => void;
 }
 
 export function PolaroidPhoto({
@@ -17,9 +19,24 @@ export function PolaroidPhoto({
   isDeveloping,
   timestamp,
   onRetake,
+  onCaptionChange,
 }: PolaroidPhotoProps) {
   const [showDownloadMenu, setShowDownloadMenu] = useState(false);
+  const [caption, setCaption] = useState('');
+  const [isEditingCaption, setIsEditingCaption] = useState(false);
+  const captionInputRef = useRef<HTMLInputElement>(null);
   const formattedDate = format(timestamp, "MMM dd, yyyy • hh:mm a");
+
+  useEffect(() => {
+    if (isEditingCaption && captionInputRef.current) {
+      captionInputRef.current.focus();
+    }
+  }, [isEditingCaption]);
+
+  const handleCaptionSubmit = () => {
+    setIsEditingCaption(false);
+    onCaptionChange?.(caption);
+  };
 
   return (
     <div className="flex flex-col items-center gap-5">
@@ -63,17 +80,54 @@ export function PolaroidPhoto({
           )}
         </div>
 
-        {/* Timestamp */}
-        <div className="absolute bottom-3 left-4 right-4">
-          <p 
+        {/* Caption & Timestamp Area */}
+        <div className="absolute bottom-2 left-4 right-4">
+          {/* Editable Caption */}
+          <div 
             className={cn(
-              "font-handwritten text-sm text-timestamp tracking-wide",
+              "mb-1",
               isDeveloping && "opacity-0",
               !isDeveloping && "animate-fade-in-up"
             )}
-            style={{
-              animationDelay: isDeveloping ? '0ms' : '200ms',
-            }}
+            style={{ animationDelay: isDeveloping ? '0ms' : '150ms' }}
+          >
+            {isEditingCaption ? (
+              <input
+                ref={captionInputRef}
+                type="text"
+                value={caption}
+                onChange={(e) => setCaption(e.target.value)}
+                onBlur={handleCaptionSubmit}
+                onKeyDown={(e) => e.key === 'Enter' && handleCaptionSubmit()}
+                placeholder="Write a caption..."
+                maxLength={40}
+                className="w-full bg-transparent border-none outline-none font-handwritten text-base text-foreground/80 placeholder:text-muted-foreground/50"
+              />
+            ) : (
+              <div 
+                onClick={() => !isDeveloping && setIsEditingCaption(true)}
+                className="flex items-center gap-1 cursor-pointer group min-h-[24px]"
+              >
+                {caption ? (
+                  <span className="font-handwritten text-base text-foreground/80">{caption}</span>
+                ) : (
+                  <span className="font-handwritten text-sm text-muted-foreground/50 group-hover:text-muted-foreground/70 flex items-center gap-1">
+                    <Pencil className="w-3 h-3" />
+                    Add caption...
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Timestamp */}
+          <p 
+            className={cn(
+              "font-handwritten text-xs text-timestamp/70 tracking-wide",
+              isDeveloping && "opacity-0",
+              !isDeveloping && "animate-fade-in-up"
+            )}
+            style={{ animationDelay: isDeveloping ? '0ms' : '200ms' }}
           >
             {formattedDate}
           </p>

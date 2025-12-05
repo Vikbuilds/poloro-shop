@@ -220,21 +220,19 @@ export function PolaroidCamera() {
         </div>
 
         {/* Controls Row */}
-        <div className="flex items-center justify-between mx-0 shadow-none px-[7px] py-0 my-[52px]">
+        <div className="flex items-center justify-center gap-6 mx-0 shadow-none px-[7px] py-0 my-[52px]">
+          <FilterSelector 
+            selectedFilter={selectedFilter}
+            onFilterChange={setSelectedFilter}
+          />
           <ShutterButton onClick={capturePhoto} disabled={isCapturing || !!capturedPhoto} />
-          <div className="flex items-center gap-2">
-            <FilterSelector 
-              selectedFilter={selectedFilter}
-              onFilterChange={setSelectedFilter}
-            />
-            <CameraControls 
-              flashEnabled={flashEnabled} 
-              onFlashToggle={() => setFlashEnabled(!flashEnabled)} 
-              onFlipCamera={handleFlipCamera} 
-              onOpenGallery={() => setShowGallery(true)} 
-              galleryCount={photos.length} 
-            />
-          </div>
+          <CameraControls 
+            flashEnabled={flashEnabled} 
+            onFlashToggle={() => setFlashEnabled(!flashEnabled)} 
+            onFlipCamera={handleFlipCamera} 
+            onOpenGallery={() => setShowGallery(true)} 
+            galleryCount={photos.length} 
+          />
         </div>
 
         {/* Rainbow Stripe */}
