@@ -21,10 +21,12 @@ const SIZE_PRESETS: SizePreset[] = [{
 }];
 interface DownloadMenuProps {
   polaroidUrl: string;
+  caption?: string;
   onClose: () => void;
 }
 export function DownloadMenu({
   polaroidUrl,
+  caption,
   onClose
 }: DownloadMenuProps) {
   const [customWidth, setCustomWidth] = useState(1200);
@@ -40,6 +42,22 @@ export function DownloadMenu({
         const ctx = canvas.getContext('2d');
         if (!ctx) return resolve(polaroidUrl);
         ctx.drawImage(img, 0, 0, width, height);
+        
+        // Draw caption if present
+        if (caption && caption.trim()) {
+          const fontSize = Math.round(width * 0.035); // Responsive font size
+          ctx.font = `${fontSize}px 'Caveat', cursive`;
+          ctx.fillStyle = 'rgba(60, 50, 40, 0.85)';
+          ctx.textAlign = 'left';
+          
+          // Position caption in the white border area (bottom 15% of image)
+          const bottomMargin = height * 0.15;
+          const xPos = width * 0.06;
+          const yPos = height - (bottomMargin * 0.55);
+          
+          ctx.fillText(caption, xPos, yPos, width * 0.88);
+        }
+        
         resolve(canvas.toDataURL('image/jpeg', 0.95));
       };
       img.src = polaroidUrl;
