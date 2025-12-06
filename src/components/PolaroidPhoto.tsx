@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { DownloadMenu } from './DownloadMenu';
-import { Pencil } from 'lucide-react';
+import { Pencil, Share2 } from 'lucide-react';
 
 interface PolaroidPhotoProps {
   imageUrl: string;
@@ -170,6 +170,46 @@ export function PolaroidPhoto({
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
+          </button>
+
+          <button
+            onClick={async () => {
+              try {
+                const response = await fetch(polaroidUrl);
+                const blob = await response.blob();
+                const file = new File([blob], `polaroid-${Date.now()}.jpg`, { type: 'image/jpeg' });
+                if (navigator.share && navigator.canShare({ files: [file] })) {
+                  await navigator.share({
+                    files: [file],
+                    title: 'My Polaroid Photo',
+                    text: caption || 'Check out my Polaroid photo!'
+                  });
+                } else if (navigator.share) {
+                  await navigator.share({
+                    title: 'My Polaroid Photo',
+                    text: caption || 'Check out my Polaroid photo!',
+                    url: polaroidUrl
+                  });
+                } else {
+                  await navigator.clipboard.writeText(polaroidUrl);
+                  alert('Image URL copied to clipboard!');
+                }
+              } catch (error) {
+                console.log('Share cancelled or failed:', error);
+              }
+            }}
+            className={cn(
+              "px-6 py-2.5 rounded-full",
+              "bg-transparent border-2 border-primary text-primary",
+              "font-medium text-sm",
+              "transition-all duration-200",
+              "hover:bg-primary/5 hover:scale-105",
+              "focus:outline-none focus:ring-2 focus:ring-primary/50",
+              "flex items-center gap-2"
+            )}
+          >
+            Share
+            <Share2 className="w-4 h-4" />
           </button>
         </div>
       )}
