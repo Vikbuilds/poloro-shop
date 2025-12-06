@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useCameraSounds } from '@/hooks/useCameraSounds';
 import { applyPolaroidFilter, FilterType } from '@/utils/polaroidFilters';
+import poloroLogo from '@/assets/poloro-logo.png';
+
 export interface Photo {
   id: string;
   dataUrl: string;
@@ -183,6 +185,11 @@ export function PolaroidCamera() {
     }}>
         {/* Flash overlay */}
         {showFlash && <div className="absolute inset-0 bg-white rounded-3xl animate-flash z-50 pointer-events-none" />}
+
+        {/* Logo */}
+        <div className="flex justify-center mb-4">
+          <img src={poloroLogo} alt="Poloro" className="h-10 object-contain" />
+        </div>
 
         {/* Top section */}
         <div className="flex items-center justify-between mb-4">
