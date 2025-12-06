@@ -127,21 +127,7 @@ export function DownloadMenu({
         
 
         {/* Share Button */}
-        <div className="pt-3 border-t border-border">
-          <button
-            onClick={handleShare}
-            className={cn(
-              "w-full flex items-center justify-between p-3 rounded-xl",
-              "bg-secondary hover:bg-secondary/80 transition-colors"
-            )}
-          >
-            <div className="flex items-center gap-3">
-              <Share2 className="w-4 h-4 text-muted-foreground" />
-              <span className="font-medium text-secondary-foreground">Share</span>
-            </div>
-            <span className="text-sm text-muted-foreground">Send to apps</span>
-          </button>
-        </div>
+        
       </div>
     </div>;
 }
