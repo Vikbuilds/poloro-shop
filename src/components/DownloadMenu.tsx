@@ -42,22 +42,20 @@ export function DownloadMenu({
         const ctx = canvas.getContext('2d');
         if (!ctx) return resolve(polaroidUrl);
         ctx.drawImage(img, 0, 0, width, height);
-        
+
         // Draw caption if present
         if (caption && caption.trim()) {
           const fontSize = Math.round(width * 0.035); // Responsive font size
           ctx.font = `${fontSize}px 'Caveat', cursive`;
           ctx.fillStyle = 'rgba(60, 50, 40, 0.85)';
           ctx.textAlign = 'left';
-          
+
           // Position caption in the white border area (bottom 15% of image)
           const bottomMargin = height * 0.15;
           const xPos = width * 0.06;
-          const yPos = height - (bottomMargin * 0.55);
-          
+          const yPos = height - bottomMargin * 0.55;
           ctx.fillText(caption, xPos, yPos, width * 0.88);
         }
-        
         resolve(canvas.toDataURL('image/jpeg', 0.95));
       };
       img.src = polaroidUrl;
@@ -105,7 +103,7 @@ export function DownloadMenu({
   return <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-card rounded-2xl shadow-polaroid max-w-sm w-full p-6 animate-fade-in-up">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-card-foreground">Download & Share</h3>
+          <h3 className="text-lg font-semibold text-card-foreground">Download </h3>
           <button onClick={onClose} className="p-2 rounded-full hover:bg-muted transition-colors">
             <X className="w-5 h-5 text-muted-foreground" />
           </button>
