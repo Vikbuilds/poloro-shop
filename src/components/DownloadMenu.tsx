@@ -103,7 +103,7 @@ export function DownloadMenu({
   return <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-card rounded-2xl shadow-polaroid max-w-sm w-full p-6 animate-fade-in-up">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-card-foreground">Download </h3>
+          <h3 className="text-lg font-semibold text-card-foreground">Download & Share</h3>
           <button onClick={onClose} className="p-2 rounded-full hover:bg-muted transition-colors">
             <X className="w-5 h-5 text-muted-foreground" />
           </button>
@@ -127,10 +127,7 @@ export function DownloadMenu({
         
 
         {/* Share Button */}
-        <button onClick={handleShare} className={cn("w-full flex items-center justify-center gap-2 p-3 rounded-xl", "bg-accent text-accent-foreground", "hover:bg-accent/90 transition-colors")}>
-          <Share2 className="w-4 h-4" />
-          <span className="font-medium">Share Photo</span>
-        </button>
+        
       </div>
     </div>;
 }
