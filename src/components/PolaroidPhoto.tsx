@@ -177,7 +177,8 @@ export function PolaroidPhoto({
       {/* Download Menu Modal */}
       {showDownloadMenu && (
         <DownloadMenu 
-          polaroidUrl={polaroidUrl} 
+          polaroidUrl={polaroidUrl}
+          caption={caption}
           onClose={() => setShowDownloadMenu(false)} 
         />
       )}
