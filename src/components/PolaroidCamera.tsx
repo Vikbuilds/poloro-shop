@@ -28,8 +28,12 @@ export function PolaroidCamera() {
   const [isFlipping, setIsFlipping] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>(() => {
-    const saved = localStorage.getItem('polaroid-photos');
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem('polaroid-photos');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
   });
   const [showFlash, setShowFlash] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
@@ -40,8 +44,24 @@ export function PolaroidCamera() {
     playShutterSound
   } = useCameraSounds();
   const [selectedFilter, setSelectedFilter] = useState<FilterType>('none');
+  
+  // Max 10 photos to prevent localStorage quota exceeded
+  const MAX_PHOTOS = 10;
+  
   useEffect(() => {
-    localStorage.setItem('polaroid-photos', JSON.stringify(photos));
+    try {
+      const photosToSave = photos.slice(0, MAX_PHOTOS);
+      localStorage.setItem('polaroid-photos', JSON.stringify(photosToSave));
+    } catch (e) {
+      // If still exceeds quota, clear old photos
+      console.warn('Storage quota exceeded, clearing old photos');
+      try {
+        const reducedPhotos = photos.slice(0, 5);
+        localStorage.setItem('polaroid-photos', JSON.stringify(reducedPhotos));
+      } catch {
+        localStorage.removeItem('polaroid-photos');
+      }
+    }
   }, [photos]);
   const generatePolaroidImage = useCallback((imageDataUrl: string, timestamp: Date): Promise<string> => {
     return new Promise(resolve => {
