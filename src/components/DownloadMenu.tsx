@@ -57,14 +57,14 @@ export function DownloadMenu({
           ctx.fillText(caption, xPos, yPos, width * 0.7);
         }
 
-        // Draw watermark
-        const watermarkSize = Math.round(width * 0.025);
+        // Draw watermark - aligned with timestamp on the right
+        const watermarkSize = Math.round(width * 0.022);
         ctx.font = `italic ${watermarkSize}px 'Caveat', cursive`;
-        ctx.fillStyle = 'rgba(60, 50, 40, 0.5)';
+        ctx.fillStyle = 'rgba(60, 50, 40, 0.4)';
         ctx.textAlign = 'right';
-        const bottomMargin = height * 0.15;
+        const watermarkBottomMargin = height * 0.15;
         const watermarkX = width * 0.94;
-        const watermarkY = height - bottomMargin * 0.55;
+        const watermarkY = height - watermarkBottomMargin * 0.5;
         ctx.fillText('Shot on poloro', watermarkX, watermarkY);
 
         resolve(canvas.toDataURL('image/jpeg', 0.95));

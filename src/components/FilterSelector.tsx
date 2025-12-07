@@ -24,10 +24,11 @@ export const FilterSelector = ({ selectedFilter, onFilterChange }: FilterSelecto
           variant="ghost"
           size="icon"
           className="relative bg-camera-body-light hover:bg-camera-body-light/80 border border-foreground/10"
+          aria-label={`Select filter: ${selectedOption?.name || 'None'}`}
         >
-          <Film className="w-5 h-5 text-muted-foreground" />
+          <Film className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
           {selectedFilter !== 'none' && (
-            <span className="absolute -top-1 -right-1 w-2 h-2 bg-accent rounded-full" />
+            <span className="absolute -top-1 -right-1 w-2 h-2 bg-accent rounded-full" aria-hidden="true" />
           )}
         </Button>
       </DropdownMenuTrigger>
