@@ -75,6 +75,18 @@ async function deletePhoto(id: string): Promise<void> {
   });
 }
 
+async function clearAllPhotos(): Promise<void> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, 'readwrite');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.clear();
+    
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve();
+  });
+}
+
 export function usePhotoStorage() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -104,5 +116,14 @@ export function usePhotoStorage() {
     }
   }, []);
 
-  return { photos, isLoading, savePhoto, removePhoto };
+  const clearAll = useCallback(async () => {
+    try {
+      await clearAllPhotos();
+      setPhotos([]);
+    } catch (error) {
+      console.error('Failed to clear photos:', error);
+    }
+  }, []);
+
+  return { photos, isLoading, savePhoto, removePhoto, clearAll };
 }

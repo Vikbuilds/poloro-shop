@@ -14,7 +14,7 @@ import { usePhotoStorage, Photo } from '@/hooks/usePhotoStorage';
 export type { Photo };
 
 export function PolaroidCamera() {
-  const { photos, savePhoto, removePhoto } = usePhotoStorage();
+  const { photos, savePhoto, removePhoto, clearAll } = usePhotoStorage();
   const [isCapturing, setIsCapturing] = useState(false);
   const [capturedPhoto, setCapturedPhoto] = useState<{
     raw: string;
@@ -164,7 +164,7 @@ export function PolaroidCamera() {
     }, 200);
   };
   if (showGallery) {
-    return <PhotoGallery photos={photos} onClose={() => setShowGallery(false)} onDelete={removePhoto} />;
+    return <PhotoGallery photos={photos} onClose={() => setShowGallery(false)} onDelete={removePhoto} onClearAll={clearAll} />;
   }
   return <div className="relative flex flex-col items-center gap-2">
       {/* Camera Body */}
