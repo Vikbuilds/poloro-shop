@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { CameraLens } from './CameraLens';
 import { ShutterButton } from './ShutterButton';
 import { CameraControls } from './CameraControls';
@@ -9,13 +9,12 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useCameraSounds } from '@/hooks/useCameraSounds';
 import { applyPolaroidFilter, FilterType } from '@/utils/polaroidFilters';
-export interface Photo {
-  id: string;
-  dataUrl: string;
-  polaroidUrl: string;
-  timestamp: Date;
-}
+import { usePhotoStorage, Photo } from '@/hooks/usePhotoStorage';
+
+export type { Photo };
+
 export function PolaroidCamera() {
+  const { photos, savePhoto, removePhoto } = usePhotoStorage();
   const [isCapturing, setIsCapturing] = useState(false);
   const [capturedPhoto, setCapturedPhoto] = useState<{
     raw: string;
@@ -27,42 +26,13 @@ export function PolaroidCamera() {
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   const [isFlipping, setIsFlipping] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
-  const [photos, setPhotos] = useState<Photo[]>(() => {
-    try {
-      const saved = localStorage.getItem('polaroid-photos');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
   const [showFlash, setShowFlash] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const polaroidCanvasRef = useRef<HTMLCanvasElement>(null);
-  const {
-    playShutterSound
-  } = useCameraSounds();
+  const { playShutterSound } = useCameraSounds();
   const [selectedFilter, setSelectedFilter] = useState<FilterType>('none');
-  
-  // Max 10 photos to prevent localStorage quota exceeded
-  const MAX_PHOTOS = 10;
-  
-  useEffect(() => {
-    try {
-      const photosToSave = photos.slice(0, MAX_PHOTOS);
-      localStorage.setItem('polaroid-photos', JSON.stringify(photosToSave));
-    } catch (e) {
-      // If still exceeds quota, clear old photos
-      console.warn('Storage quota exceeded, clearing old photos');
-      try {
-        const reducedPhotos = photos.slice(0, 5);
-        localStorage.setItem('polaroid-photos', JSON.stringify(reducedPhotos));
-      } catch {
-        localStorage.removeItem('polaroid-photos');
-      }
-    }
-  }, [photos]);
   const generatePolaroidImage = useCallback((imageDataUrl: string, timestamp: Date): Promise<string> => {
     return new Promise(resolve => {
       const img = new Image();
@@ -176,11 +146,11 @@ export function PolaroidCamera() {
           polaroidUrl: polaroidDataUrl,
           timestamp
         };
-        setPhotos(prev => [newPhoto, ...prev]);
+        savePhoto(newPhoto);
       }, 3500);
       setIsCapturing(false);
     }, 100);
-  }, [isCapturing, flashEnabled, selectedFilter, generatePolaroidImage, playShutterSound]);
+  }, [isCapturing, flashEnabled, selectedFilter, generatePolaroidImage, playShutterSound, savePhoto]);
   const handleRetake = () => {
     setCapturedPhoto(null);
     setIsDeveloping(false);
@@ -194,7 +164,7 @@ export function PolaroidCamera() {
     }, 200);
   };
   if (showGallery) {
-    return <PhotoGallery photos={photos} onClose={() => setShowGallery(false)} onDelete={id => setPhotos(prev => prev.filter(p => p.id !== id))} />;
+    return <PhotoGallery photos={photos} onClose={() => setShowGallery(false)} onDelete={removePhoto} />;
   }
   return <div className="relative flex flex-col items-center gap-2">
       {/* Camera Body */}
