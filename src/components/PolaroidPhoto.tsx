@@ -120,17 +120,29 @@ export function PolaroidPhoto({
             )}
           </div>
 
-          {/* Timestamp */}
-          <p 
-            className={cn(
-              "font-handwritten text-xs text-timestamp/70 tracking-wide",
-              isDeveloping && "opacity-0",
-              !isDeveloping && "animate-fade-in-up"
-            )}
-            style={{ animationDelay: isDeveloping ? '0ms' : '200ms' }}
-          >
-            {formattedDate}
-          </p>
+          {/* Timestamp & Watermark */}
+          <div className="flex items-center justify-between">
+            <p 
+              className={cn(
+                "font-handwritten text-xs text-timestamp/70 tracking-wide",
+                isDeveloping && "opacity-0",
+                !isDeveloping && "animate-fade-in-up"
+              )}
+              style={{ animationDelay: isDeveloping ? '0ms' : '200ms' }}
+            >
+              {formattedDate}
+            </p>
+            <p 
+              className={cn(
+                "font-handwritten text-[10px] text-timestamp/50 italic",
+                isDeveloping && "opacity-0",
+                !isDeveloping && "animate-fade-in-up"
+              )}
+              style={{ animationDelay: isDeveloping ? '0ms' : '250ms' }}
+            >
+              Shot on poloro
+            </p>
+          </div>
         </div>
       </div>
 
