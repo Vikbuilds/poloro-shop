@@ -73,9 +73,9 @@ export function PolaroidPhoto({
           }}>
               {formattedDate}
             </p>
-            <p className={cn("font-handwritten text-[10px] text-timestamp/50 italic", isDeveloping && "opacity-0", !isDeveloping && "animate-fade-in-up")} style={{
+            <p className={cn("font-handwritten text-[10px] text-timestamp/60 italic", isDeveloping && "opacity-0", !isDeveloping && "animate-fade-in-up")} style={{
             animationDelay: isDeveloping ? '0ms' : '250ms'
-          }}>Shot on poloro.xyz</p>
+          }}>Shot on poloro</p>
           </div>
         </div>
       </div>
