@@ -21,23 +21,52 @@ export async function downloadGalleryAsZip(photos: Photo[]): Promise<void> {
   URL.revokeObjectURL(link.href);
 }
 
+// Load and cache the Caveat font for canvas rendering
+let caveatFontLoaded = false;
+async function loadCaveatFont(): Promise<void> {
+  if (caveatFontLoaded) return;
+  
+  try {
+    const font = new FontFace('Caveat', 'url(https://fonts.gstatic.com/s/caveat/v18/WnznHAc5bAfYB2QRah7pcpNvOx-pjfJ9SIKjYBxPigs.woff2)');
+    await font.load();
+    document.fonts.add(font);
+    caveatFontLoaded = true;
+  } catch (e) {
+    console.warn('Failed to load Caveat font for collage:', e);
+  }
+}
+
+// Load logo image
+async function loadLogoImage(): Promise<HTMLImageElement | null> {
+  try {
+    const img = await loadImage('/src/assets/poloro-logo.png');
+    return img;
+  } catch {
+    return null;
+  }
+}
+
 export async function downloadGalleryAsCollage(
   photos: Photo[],
   containerRef: HTMLElement
 ): Promise<void> {
+  // Load the Caveat font first
+  await loadCaveatFont();
+  
   // Create a canvas that replicates the gallery grid view
   const columns = window.innerWidth >= 1024 ? 4 : window.innerWidth >= 640 ? 3 : 2;
   const gap = 16;
   const polaroidPadding = 8;
-  const polaroidBottom = 32;
+  const polaroidBottom = 40;
   const photoWidth = 200;
   const photoHeight = 150; // 4:3 aspect ratio
   const polaroidWidth = photoWidth + polaroidPadding * 2;
   const polaroidHeight = photoHeight + polaroidPadding + polaroidBottom;
   
   const rows = Math.ceil(photos.length / columns);
+  const headerHeight = 70;
   const canvasWidth = columns * polaroidWidth + (columns - 1) * gap + 60;
-  const canvasHeight = rows * polaroidHeight + (rows - 1) * gap + 100;
+  const canvasHeight = rows * polaroidHeight + (rows - 1) * gap + headerHeight + 40;
   
   const canvas = document.createElement('canvas');
   canvas.width = canvasWidth;
@@ -46,18 +75,32 @@ export async function downloadGalleryAsCollage(
   
   if (!ctx) return;
   
-  // Background
-  ctx.fillStyle = '#1a1a1a';
+  // Background - warm cream color matching the gallery (--background: 30 10% 98%)
+  ctx.fillStyle = '#FAF9F7';
   ctx.fillRect(0, 0, canvasWidth, canvasHeight);
   
-  // Header
-  ctx.font = 'bold 24px system-ui, sans-serif';
-  ctx.fillStyle = '#ffffff';
+  // Header with logo
+  const logo = await loadLogoImage();
+  const headerY = 40;
+  
+  // "Shot on" text
+  ctx.font = '18px Caveat, cursive';
+  ctx.fillStyle = '#1a1a1a';
   ctx.textAlign = 'center';
-  ctx.fillText('poloro gallery', canvasWidth / 2, 35);
-  ctx.font = '14px system-ui, sans-serif';
-  ctx.fillStyle = '#888888';
-  ctx.fillText(`${photos.length} memories`, canvasWidth / 2, 55);
+  
+  if (logo) {
+    const logoHeight = 28;
+    const logoWidth = (logo.width / logo.height) * logoHeight;
+    const textWidth = ctx.measureText('Shot on ').width;
+    const totalWidth = textWidth + logoWidth;
+    const startX = (canvasWidth - totalWidth) / 2;
+    
+    ctx.textAlign = 'left';
+    ctx.fillText('Shot on', startX, headerY);
+    ctx.drawImage(logo, startX + textWidth, headerY - logoHeight + 6, logoWidth, logoHeight);
+  } else {
+    ctx.fillText('Shot on poloro', canvasWidth / 2, headerY);
+  }
   
   // Draw each polaroid
   for (let i = 0; i < photos.length; i++) {
@@ -65,9 +108,9 @@ export async function downloadGalleryAsCollage(
     const col = i % columns;
     const row = Math.floor(i / columns);
     const x = 30 + col * (polaroidWidth + gap);
-    const y = 70 + row * (polaroidHeight + gap);
+    const y = headerHeight + row * (polaroidHeight + gap);
     
-    // Slight rotation for each polaroid
+    // Slight rotation for each polaroid (matching gallery view)
     const rotation = ((i % 5) - 2) * 0.8 * (Math.PI / 180);
     
     ctx.save();
@@ -76,20 +119,25 @@ export async function downloadGalleryAsCollage(
     ctx.translate(-(polaroidWidth / 2), -(polaroidHeight / 2));
     
     // Polaroid frame shadow
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
-    ctx.shadowBlur = 8;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.12)';
+    ctx.shadowBlur = 12;
     ctx.shadowOffsetY = 4;
     
-    // Polaroid frame
-    ctx.fillStyle = '#FEFEFA';
+    // Polaroid frame - warm white (--polaroid-white: 40 30% 98%)
+    ctx.fillStyle = '#FDFCFA';
     ctx.fillRect(0, 0, polaroidWidth, polaroidHeight);
     
-    // Reset shadow
+    // Reset shadow for photo
     ctx.shadowColor = 'transparent';
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
     
-    // Draw photo
+    // Draw photo with clipping
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(polaroidPadding, polaroidPadding, photoWidth, photoHeight);
+    ctx.clip();
+    
     const img = await loadImage(photo.dataUrl);
     const imgAspect = img.width / img.height;
     const frameAspect = photoWidth / photoHeight;
@@ -107,45 +155,35 @@ export async function downloadGalleryAsCollage(
       drawY = polaroidPadding - (drawHeight - photoHeight) / 2;
     }
     
-    // Clip to photo area
-    ctx.beginPath();
-    ctx.rect(polaroidPadding, polaroidPadding, photoWidth, photoHeight);
-    ctx.clip();
     ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
     ctx.restore();
     
-    // Draw caption and watermark (outside clip)
-    ctx.save();
-    ctx.translate(x + polaroidWidth / 2, y + polaroidHeight / 2);
-    ctx.rotate(rotation);
-    ctx.translate(-(polaroidWidth / 2), -(polaroidHeight / 2));
-    
-    // Caption
+    // Caption (if exists)
     if (photo.caption) {
-      ctx.font = '11px Caveat, cursive, system-ui';
-      ctx.fillStyle = '#333333';
+      ctx.font = '13px Caveat, cursive';
+      ctx.fillStyle = 'rgba(26, 26, 26, 0.7)';
       ctx.textAlign = 'left';
-      ctx.fillText(photo.caption.substring(0, 25), polaroidPadding + 4, polaroidHeight - 16);
+      ctx.fillText(photo.caption.substring(0, 25), polaroidPadding + 4, polaroidHeight - 18);
     }
     
     // Timestamp
-    ctx.font = '9px Caveat, cursive, system-ui';
-    ctx.fillStyle = '#666666';
+    ctx.font = '12px Caveat, cursive';
+    ctx.fillStyle = 'rgba(51, 51, 51, 0.8)';
     ctx.textAlign = 'left';
-    ctx.fillText(format(new Date(photo.timestamp), 'MMM dd'), polaroidPadding + 4, polaroidHeight - 5);
+    ctx.fillText(format(new Date(photo.timestamp), 'MMM dd'), polaroidPadding + 4, polaroidHeight - 6);
     
-    // Watermark
-    ctx.font = 'italic 8px system-ui';
-    ctx.fillStyle = '#999999';
+    // Watermark "Shot on poloro"
+    ctx.font = 'italic 10px Caveat, cursive';
+    ctx.fillStyle = 'rgba(51, 51, 51, 0.5)';
     ctx.textAlign = 'right';
-    ctx.fillText('Shot on poloro', polaroidWidth - polaroidPadding - 4, polaroidHeight - 5);
+    ctx.fillText('Shot on poloro', polaroidWidth - polaroidPadding - 4, polaroidHeight - 6);
     
     ctx.restore();
   }
   
   // Download
   const link = document.createElement('a');
-  link.href = canvas.toDataURL('image/jpeg', 0.92);
+  link.href = canvas.toDataURL('image/jpeg', 0.95);
   link.download = `poloro-collage-${format(new Date(), 'yyyy-MM-dd')}.jpg`;
   link.click();
 }
