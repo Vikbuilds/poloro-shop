@@ -5,6 +5,7 @@ export interface Photo {
   dataUrl: string;
   polaroidUrl: string;
   timestamp: Date;
+  caption?: string;
 }
 
 const DB_NAME = 'poloro-photos-db';
@@ -87,6 +88,21 @@ async function clearAllPhotos(): Promise<void> {
   });
 }
 
+async function updatePhotoInDB(photo: Photo): Promise<void> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, 'readwrite');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.put({
+      ...photo,
+      timestamp: photo.timestamp.toISOString()
+    });
+    
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve();
+  });
+}
+
 export function usePhotoStorage() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -125,5 +141,18 @@ export function usePhotoStorage() {
     }
   }, []);
 
-  return { photos, isLoading, savePhoto, removePhoto, clearAll };
+  const updatePhoto = useCallback(async (id: string, updates: Partial<Photo>) => {
+    try {
+      const existingPhoto = photos.find(p => p.id === id);
+      if (!existingPhoto) return;
+      
+      const updatedPhoto = { ...existingPhoto, ...updates };
+      await updatePhotoInDB(updatedPhoto);
+      setPhotos(prev => prev.map(p => p.id === id ? updatedPhoto : p));
+    } catch (error) {
+      console.error('Failed to update photo:', error);
+    }
+  }, [photos]);
+
+  return { photos, isLoading, savePhoto, removePhoto, clearAll, updatePhoto };
 }

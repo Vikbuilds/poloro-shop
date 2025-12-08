@@ -1,19 +1,24 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import type { Photo } from './PolaroidCamera';
+import { Download, Archive, Grid } from 'lucide-react';
+import type { Photo } from '@/hooks/usePhotoStorage';
+import { downloadGalleryAsZip, downloadGalleryAsCollage } from '@/utils/galleryDownload';
 
 interface PhotoGalleryProps {
   photos: Photo[];
   onClose: () => void;
   onDelete: (id: string) => void;
   onClearAll?: () => void;
+  onUpdateCaption?: (id: string, caption: string) => void;
 }
 
-export function PhotoGallery({ photos, onClose, onDelete, onClearAll }: PhotoGalleryProps) {
+export function PhotoGallery({ photos, onClose, onDelete, onClearAll, onUpdateCaption }: PhotoGalleryProps) {
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const galleryRef = useRef<HTMLDivElement>(null);
 
   const handleDownload = (photo: Photo) => {
     const link = document.createElement('a');
@@ -45,6 +50,26 @@ export function PhotoGallery({ photos, onClose, onDelete, onClearAll }: PhotoGal
     }
   };
 
+  const handleDownloadZip = async () => {
+    if (isDownloading) return;
+    setIsDownloading(true);
+    try {
+      await downloadGalleryAsZip(photos);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  const handleDownloadCollage = async () => {
+    if (isDownloading || !galleryRef.current) return;
+    setIsDownloading(true);
+    try {
+      await downloadGalleryAsCollage(photos, galleryRef.current);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <div className="w-full max-w-4xl mx-auto p-4">
       {/* Header */}
@@ -54,6 +79,40 @@ export function PhotoGallery({ photos, onClose, onDelete, onClearAll }: PhotoGal
           <p className="text-sm text-muted-foreground">({photos.length})</p>
         </div>
         <div className="flex items-center gap-2">
+          {photos.length > 0 && (
+            <>
+              <button
+                onClick={handleDownloadCollage}
+                disabled={isDownloading}
+                className={cn(
+                  "px-3 py-2 rounded-full text-sm font-medium",
+                  "bg-secondary text-secondary-foreground",
+                  "transition-all duration-200",
+                  "hover:bg-secondary/80 focus:outline-none focus:ring-2 focus:ring-secondary/50",
+                  "flex items-center gap-1.5",
+                  isDownloading && "opacity-50 cursor-not-allowed"
+                )}
+              >
+                <Grid className="w-4 h-4" />
+                <span className="hidden sm:inline">Collage</span>
+              </button>
+              <button
+                onClick={handleDownloadZip}
+                disabled={isDownloading}
+                className={cn(
+                  "px-3 py-2 rounded-full text-sm font-medium",
+                  "bg-secondary text-secondary-foreground",
+                  "transition-all duration-200",
+                  "hover:bg-secondary/80 focus:outline-none focus:ring-2 focus:ring-secondary/50",
+                  "flex items-center gap-1.5",
+                  isDownloading && "opacity-50 cursor-not-allowed"
+                )}
+              >
+                <Archive className="w-4 h-4" />
+                <span className="hidden sm:inline">ZIP</span>
+              </button>
+            </>
+          )}
           {photos.length > 0 && onClearAll && (
             <button
               onClick={handleClearAll}
@@ -86,6 +145,7 @@ export function PhotoGallery({ photos, onClose, onDelete, onClearAll }: PhotoGal
           </button>
         </div>
       </div>
+
       {/* Empty State */}
       {photos.length === 0 && (
         <div className="text-center py-16">
@@ -107,13 +167,13 @@ export function PhotoGallery({ photos, onClose, onDelete, onClearAll }: PhotoGal
 
       {/* Photo Grid */}
       {photos.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div ref={galleryRef} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {photos.map((photo, index) => (
             <button
               key={photo.id}
               onClick={() => setSelectedPhoto(photo)}
               className={cn(
-                "polaroid-texture p-2 pb-8 rounded-sm",
+                "polaroid-texture p-2 pb-10 rounded-sm relative",
                 "shadow-polaroid hover:shadow-polaroid-hover",
                 "transition-all duration-250",
                 "hover:scale-105 cursor-pointer",
@@ -126,16 +186,28 @@ export function PhotoGallery({ photos, onClose, onDelete, onClearAll }: PhotoGal
               <div className="aspect-[4/3] overflow-hidden bg-slate-200">
                 <img
                   src={photo.dataUrl}
-                  alt={`Photo ${index + 1}`}
+                  alt={photo.caption || `Photo ${index + 1}`}
                   className="w-full h-full object-cover"
                   style={{
                     filter: 'sepia(0.08) saturate(1.1)',
                   }}
                 />
               </div>
-              <p className="absolute bottom-2 left-2 font-handwritten text-[10px] text-timestamp">
-                {format(new Date(photo.timestamp), "MMM dd")}
-              </p>
+              {/* Caption */}
+              {photo.caption && (
+                <p className="absolute bottom-6 left-2 right-2 font-handwritten text-[10px] text-foreground/70 truncate">
+                  {photo.caption}
+                </p>
+              )}
+              {/* Timestamp & Watermark */}
+              <div className="absolute bottom-2 left-2 right-2 flex justify-between items-center">
+                <p className="font-handwritten text-[9px] text-timestamp">
+                  {format(new Date(photo.timestamp), "MMM dd")}
+                </p>
+                <p className="font-handwritten text-[7px] text-timestamp/60 italic">
+                  Shot on poloro
+                </p>
+              </div>
             </button>
           ))}
         </div>
@@ -154,7 +226,7 @@ export function PhotoGallery({ photos, onClose, onDelete, onClearAll }: PhotoGal
             {/* Large Polaroid */}
             <div
               className={cn(
-                "polaroid-texture p-4 pb-14 rounded-sm",
+                "polaroid-texture p-4 pb-16 rounded-sm relative",
                 "w-[300px] sm:w-[360px] md:w-[400px]",
                 "shadow-polaroid-hover"
               )}
@@ -165,16 +237,28 @@ export function PhotoGallery({ photos, onClose, onDelete, onClearAll }: PhotoGal
               <div className="aspect-[4/3] overflow-hidden bg-slate-200">
                 <img
                   src={selectedPhoto.dataUrl}
-                  alt="Selected photo"
+                  alt={selectedPhoto.caption || "Selected photo"}
                   className="w-full h-full object-cover"
                   style={{
                     filter: 'sepia(0.08) saturate(1.1)',
                   }}
                 />
               </div>
-              <p className="absolute bottom-4 left-4 font-handwritten text-sm text-timestamp">
-                {format(new Date(selectedPhoto.timestamp), "MMM dd, yyyy • hh:mm a")}
-              </p>
+              {/* Caption */}
+              {selectedPhoto.caption && (
+                <p className="absolute bottom-9 left-4 right-4 font-handwritten text-sm text-foreground/80">
+                  {selectedPhoto.caption}
+                </p>
+              )}
+              {/* Timestamp & Watermark */}
+              <div className="absolute bottom-4 left-4 right-4 flex justify-between items-center">
+                <p className="font-handwritten text-sm text-timestamp">
+                  {format(new Date(selectedPhoto.timestamp), "MMM dd, yyyy • hh:mm a")}
+                </p>
+                <p className="font-handwritten text-[10px] text-timestamp/60 italic">
+                  Shot on poloro
+                </p>
+              </div>
             </div>
 
             {/* Actions */}

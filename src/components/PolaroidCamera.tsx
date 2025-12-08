@@ -14,7 +14,8 @@ import { usePhotoStorage, Photo } from '@/hooks/usePhotoStorage';
 export type { Photo };
 
 export function PolaroidCamera() {
-  const { photos, savePhoto, removePhoto, clearAll } = usePhotoStorage();
+  const { photos, savePhoto, removePhoto, clearAll, updatePhoto } = usePhotoStorage();
+  const [currentPhotoId, setCurrentPhotoId] = useState<string | null>(null);
   const [isCapturing, setIsCapturing] = useState(false);
   const [capturedPhoto, setCapturedPhoto] = useState<{
     raw: string;
@@ -140,13 +141,15 @@ export function PolaroidCamera() {
       setTimeout(() => {
         setIsDeveloping(false);
         setIsPrinting(false);
+        const photoId = Date.now().toString();
         const newPhoto: Photo = {
-          id: Date.now().toString(),
+          id: photoId,
           dataUrl: rawDataUrl,
           polaroidUrl: polaroidDataUrl,
           timestamp
         };
         savePhoto(newPhoto);
+        setCurrentPhotoId(photoId);
       }, 3500);
       setIsCapturing(false);
     }, 100);
@@ -155,6 +158,13 @@ export function PolaroidCamera() {
     setCapturedPhoto(null);
     setIsDeveloping(false);
     setIsPrinting(false);
+    setCurrentPhotoId(null);
+  };
+
+  const handleCaptionChange = (caption: string) => {
+    if (currentPhotoId) {
+      updatePhoto(currentPhotoId, { caption });
+    }
   };
   const handleFlipCamera = () => {
     setIsFlipping(true);
@@ -164,7 +174,7 @@ export function PolaroidCamera() {
     }, 200);
   };
   if (showGallery) {
-    return <PhotoGallery photos={photos} onClose={() => setShowGallery(false)} onDelete={removePhoto} onClearAll={clearAll} />;
+    return <PhotoGallery photos={photos} onClose={() => setShowGallery(false)} onDelete={removePhoto} onClearAll={clearAll} onUpdateCaption={(id, caption) => updatePhoto(id, { caption })} />;
   }
   return <div className="relative flex flex-col items-center gap-2">
       {/* Camera Body */}
@@ -218,7 +228,7 @@ export function PolaroidCamera() {
       height: isPrinting ? '500px' : 'auto'
     }}>
           <div className={cn(isPrinting && "animate-polaroid-emerge")}>
-            <PolaroidPhoto imageUrl={capturedPhoto.raw} polaroidUrl={capturedPhoto.polaroid} isDeveloping={isDeveloping} timestamp={new Date()} onRetake={handleRetake} />
+            <PolaroidPhoto imageUrl={capturedPhoto.raw} polaroidUrl={capturedPhoto.polaroid} isDeveloping={isDeveloping} timestamp={new Date()} onRetake={handleRetake} onCaptionChange={handleCaptionChange} />
           </div>
         </div>}
 
