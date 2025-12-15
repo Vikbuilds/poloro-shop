@@ -66,78 +66,8 @@
     }
 }
 
-.hero-nav {
-    position: absolute;
-    top: 2rem;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: center;
-    z-index: 20;
-}
-
-/* Peerlist Badge */
-.peerlist-badge {
-    position: absolute;
-    top: 1.5rem;
-    right: 2rem;
-    z-index: 25;
-    opacity: 0.85;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.peerlist-badge img {
-    height: 36px;
-    width: auto;
-}
-
-.peerlist-badge:hover {
-    opacity: 1;
-    transform: translateY(-2px);
-}
-
-.nav-pill {
-    background: rgba(255, 255, 255, 0.65);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    color: #1a1a1a;
-    padding: 0.75rem 1.5rem;
-    border-radius: 999px;
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    box-shadow:
-        0 4px 20px rgba(0, 0, 0, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    transition: all 0.3s ease;
-}
-
-.nav-pill:hover {
-    background: rgba(255, 255, 255, 0.85);
-    box-shadow:
-        0 8px 30px rgba(0, 0, 0, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
-    transform: translateY(1px);
-}
-
-.logo-img {
-    height: 32px;
-    width: auto;
-}
-
-.nav-links a {
-    color: #555;
-    text-decoration: none;
-    font-size: 0.95rem;
-    font-weight: 500;
-    margin-left: 1rem;
-    transition: color 0.2s;
-}
-
-.nav-links a:hover {
-    color: #000;
-}
+/* Nav styles moved to Navbar.css */
+/* .hero-nav, .nav-pill, .logo-img, .nav-links removed from here */
 
 .hero-center {
     text-align: center;

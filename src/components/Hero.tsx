@@ -1,6 +1,6 @@
-/* eslint-disable */
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Navbar from './Navbar';
 import { CameraDoodleOne, CameraDoodleTwo, FilmRollDoodle, PhotoStackDoodle, FlashDoodle, LensFilterDoodle, InstantPhotoDoodle } from './Doodles';
 import './Hero.css';
 
@@ -15,16 +15,7 @@ const Hero: React.FC = () => {
 
   return (
     <section className="hero-editorial">
-      <nav className="hero-nav">
-        <div className="nav-pill">
-          <img src="/poloro-logo.png" alt="Poloro Logo" className="logo-img" />
-          <span className="nav-links">
-            <a href="/about">About</a>
-            <a href="#how-it-works">How it works</a>
-            <a href="#gallery">Gallery</a>
-          </span>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* Peerlist Badge */}
       <a

@@ -1,9 +1,12 @@
 import React from 'react';
 import './About.css';
 
+import Navbar from './Navbar';
+
 const About: React.FC = () => {
     return (
         <section id="about" className="about-section">
+            <Navbar />
             <div className="about-container">
                 <h2 className="about-title">About Poloro</h2>
                 <p className="about-text">
