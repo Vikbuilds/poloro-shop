@@ -330,8 +330,10 @@
     .nav-pill {
         padding: 0.5rem 0.75rem;
         gap: 0;
-        /* Reduce blur for performance/visibility on mobile */
-        backdrop-filter: blur(8px);
+        /* Make background more opaque for better legibility */
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     }
 
     .logo-img {
@@ -374,10 +376,41 @@
         font-size: 0.85rem;
     }
 
-    /* Hide floating doodles on mobile to reduce clutter */
+    /* Show doodles on mobile but make them very small */
     .float-item {
+        display: block !important;
+        transform: scale(0.35) !important;
+        opacity: 0.6;
+        pointer-events: none;
+        /* Prevent interfering with clicks */
+    }
+
+    /* Adjust specific positions if they overlap text too much */
+    .item-1 {
+        top: 10%;
+        left: -5%;
+    }
+
+    .item-2 {
+        top: 12%;
+        right: -5%;
+    }
+
+    .item-3 {
+        bottom: 10%;
+        left: -5%;
+    }
+
+    .item-4 {
+        bottom: 20%;
+        right: -5%;
+    }
+
+    /* Hide the ones that stay in the middle */
+    .item-5,
+    .item-6,
+    .item-7 {
         display: none !important;
-        /* Force hide */
     }
 
     .hero-editorial::before,
