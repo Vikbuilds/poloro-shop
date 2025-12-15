@@ -317,6 +317,8 @@
     .hero-editorial {
         padding: 2rem 1rem;
         min-height: 90vh;
+        /* Clean, soft mobile background */
+        background: linear-gradient(135deg, #fff 0%, #fdfbf7 100%);
     }
 
     .hero-nav {
@@ -329,7 +331,6 @@
     .nav-pill {
         padding: 0.5rem 0.75rem;
         gap: 0;
-        /* Solid white background for perfect backdrop fix */
         background: rgba(255, 255, 255, 1);
         backdrop-filter: none;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -372,17 +373,17 @@
         font-size: 0.85rem;
     }
 
-    /* Doodles: Visible, scaled up slightly, and positioned on-screen */
+    /* Doodles: Clearly visible on proper z-index */
     .float-item {
         display: block !important;
         transform: scale(0.45) !important;
-        /* Increased from 0.35 */
-        opacity: 0.8;
+        opacity: 0.85;
         /* Increased visibility */
         pointer-events: none;
+        z-index: 5;
+        /* Ensure they sit on top */
     }
 
-    /* Bring them onto the screen (2-5%) instead of off-screen (-5%) */
     .item-1 {
         top: 10%;
         left: 2%;
@@ -403,7 +404,6 @@
         right: 2%;
     }
 
-    /* Show one middle item for "middle screen" visibility */
     .item-5 {
         display: block !important;
         top: 45%;
@@ -416,8 +416,9 @@
         display: none !important;
     }
 
+    /* Remove the complex stacked prisms on mobile entirely */
     .hero-editorial::before,
     .hero-editorial::after {
-        opacity: 0.3;
+        display: none !important;
     }
 }
