@@ -60,6 +60,12 @@ const Hero: React.FC = () => {
         </p>
       </div>
 
+      <div className="scroll-indicator" onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 13l5 5 5-5M7 6l5 5 5-5" />
+        </svg>
+      </div>
+
       {/* Floating Elements */}
       <div className="floating-elements">
         <div className="float-item item-1" style={{ transform: `translateY(${offsetY * -0.1}px)` }}>
