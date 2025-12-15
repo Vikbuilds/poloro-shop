@@ -284,8 +284,8 @@
     }
 
     .peerlist-badge {
-        top: 1.5rem;
-        right: 1rem;
+        top: 0.5rem;
+        right: 0.5rem;
         transform: scale(0.7);
         transform-origin: top right;
         z-index: 30;
