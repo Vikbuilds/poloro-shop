@@ -2,11 +2,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CameraDoodleOne, CameraDoodleTwo, FilmRollDoodle, PhotoStackDoodle, FlashDoodle, LensFilterDoodle, InstantPhotoDoodle } from './Doodles';
-import { Menu, X } from 'lucide-react';
+import './Hero.css';
 
 const Hero: React.FC = () => {
   const [offsetY, setOffsetY] = useState(0);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setOffsetY(window.scrollY);
@@ -14,58 +13,18 @@ const Hero: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-    // Prevent scrolling when menu is open
-    document.body.style.overflow = !isMenuOpen ? 'hidden' : 'auto';
-  };
-
-  const handleNavClick = (id: string) => {
-    setIsMenuOpen(false);
-    document.body.style.overflow = 'auto';
-    if (id === 'app') return; // Link component handles this
-
-    setTimeout(() => {
-      const element = document.getElementById(id);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 100);
-  };
-
   return (
     <section className="hero-editorial">
       <nav className="hero-nav">
-        {/* Mobile Menu Button - Visible only on mobile via CSS */}
-        <button className="mobile-menu-btn md:hidden" onClick={toggleMenu} aria-label="Toggle menu">
-          {isMenuOpen ? <X size={24} color="#1a1a1a" /> : <Menu size={24} color="#1a1a1a" />}
-        </button>
-
         <div className="nav-pill">
-          <img
-            src="/poloro-logo.png"
-            alt="Poloro Logo"
-            className="logo-img"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            style={{ cursor: 'pointer' }}
-          />
+          <img src="/poloro-logo.png" alt="Poloro Logo" className="logo-img" />
           <span className="nav-links">
-            <Link to="/about">About</Link>
+            <a href="/about">About</a>
             <a href="#how-it-works">How it works</a>
             <a href="#gallery">Gallery</a>
           </span>
         </div>
       </nav>
-
-      {/* Mobile Menu Overlay */}
-      <div className={`mobile-menu-overlay ${isMenuOpen ? 'open' : ''}`}>
-        <Link to="/about" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>About</Link>
-        <a href="#how-it-works" className="mobile-nav-link" onClick={() => handleNavClick('how-it-works')}>How it Works</a>
-        <a href="#gallery" className="mobile-nav-link" onClick={() => handleNavClick('gallery')}>Gallery</a>
-        <Link to="/app" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)} style={{ color: 'var(--accent)' }}>Launch App</Link>
-      </div>
-
-      {/* Peerlist Badge ... continued */}
 
       {/* Peerlist Badge */}
       <a
