@@ -99,7 +99,8 @@
 
 @media (max-width: 768px) {
     .quote-section {
-        padding: 3rem 1rem;
+        padding: 1rem 1rem 3rem 1rem;
+        /* significantly reduced top padding */
         min-height: auto;
     }
 
