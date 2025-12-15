@@ -141,12 +141,32 @@
 
 @media (max-width: 768px) {
     .camera-showcase {
-        padding: 2rem 0;
+        padding: 3rem 0;
         min-height: 50vh;
     }
 
+    .camera-wrapper {
+        margin-bottom: 3rem;
+        transform: scale(0.9);
+    }
+
+    .poloro-text-logo {
+        width: 120px;
+        margin-bottom: 2rem;
+    }
+
     .camera-icon {
-        width: 180px;
+        max-width: 80%;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    /* Hide or adjust film strip if it causes overflow */
+    .film-strip {
+        display: none;
     }
 
     .film-strip-vertical {

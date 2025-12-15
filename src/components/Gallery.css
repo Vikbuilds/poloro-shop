@@ -123,28 +123,34 @@
 
 @media (max-width: 768px) {
     .gallery-section {
-        padding: 3rem 0;
+        padding: 2rem 0;
         min-height: auto;
     }
 
     .gallery-title {
         font-size: 2rem;
         margin-bottom: 2rem;
-        padding: 0 1rem;
     }
 
     .scattered-grid {
-        gap: 1.5rem;
-        padding: 0 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2rem;
+        height: auto;
+        padding-top: 0;
     }
 
     .polaroid-card {
+        position: relative;
+        transform: none !important;
+        top: auto !important;
+        left: auto !important;
+        margin: 0;
         width: 100%;
-        max-width: 260px;
+        max-width: 280px;
         height: auto;
         aspect-ratio: 4/5;
-        margin-top: 0 !important;
-        transform: none !important;
     }
 
     .polaroid-card:hover {

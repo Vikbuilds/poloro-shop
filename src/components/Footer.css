@@ -148,21 +148,38 @@
 
 /* Responsive */
 @media (max-width: 768px) {
+    .footer-minimal {
+        padding: 3rem 0;
+    }
+
+    .footer-hero {
+        margin-bottom: 3rem;
+    }
+
     .footer-statement {
-        font-size: 1.8rem;
+        font-size: 1.5rem;
+    }
+
+    .footer-links-row {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .footer-links-row .dot {
+        display: none;
+    }
+
+    .footer-logo-large img {
+        height: 60px;
+    }
+
+    .footer-text-logo {
+        height: 24px !important;
     }
 
     .divider-segment {
         width: 30px;
         height: 6px;
-    }
-
-    .footer-links-row {
-        gap: 0.5rem;
-    }
-
-    .footer-links-row .dot {
-        display: none;
     }
 
     .footer-links-row a {
