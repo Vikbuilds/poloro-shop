@@ -322,9 +322,10 @@
         background: linear-gradient(135deg, #fff 0%, #fdfbf7 100%);
     }
 
-    /* Reset the negative margin to bring content to true center */
+    /* Reset the negative margin to bring content to true center and scale slightly */
     .hero-center {
         margin-top: 0;
+        transform: scale(0.95);
     }
 
     .hero-nav {
