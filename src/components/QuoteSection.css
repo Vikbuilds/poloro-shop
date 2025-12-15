@@ -91,6 +91,7 @@
     .quote-section {
         padding: 1.5rem 1rem 3rem 1rem;
         min-height: auto;
+        background-color: var(--color-bg);
     }
 
     .quote-headline {
