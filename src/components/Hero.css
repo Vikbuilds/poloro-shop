@@ -69,6 +69,26 @@
 /* Nav styles moved to Navbar.css */
 /* .hero-nav, .nav-pill, .logo-img, .nav-links removed from here */
 
+/* Peerlist Badge */
+.peerlist-badge {
+    position: absolute;
+    top: 1.5rem;
+    right: 2rem;
+    z-index: 25;
+    opacity: 0.85;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.peerlist-badge img {
+    height: 36px;
+    width: auto;
+}
+
+.peerlist-badge:hover {
+    opacity: 1;
+    transform: translateY(-2px);
+}
+
 .hero-center {
     text-align: center;
     z-index: 10;
@@ -284,9 +304,9 @@
     }
 
     .peerlist-badge {
-        top: 0.5rem;
-        right: 0.5rem;
-        transform: scale(0.7);
+        top: 2rem;
+        right: 1.5rem;
+        transform: scale(0.9);
         transform-origin: top right;
         z-index: 30;
     }
