@@ -319,8 +319,7 @@
         min-height: 100dvh;
         /* Dynamic viewport height for better centering */
         /* Clean, soft mobile background */
-        /* Clean, soft mobile background */
-        background: radial-gradient(circle at center, rgba(229, 57, 53, 0.08) 0%, #faf9f6 70%);
+        background: linear-gradient(135deg, #fff 0%, #fdfbf7 100%);
     }
 
     /* Reset the negative margin to bring content to true center and scale slightly */
@@ -424,10 +423,40 @@
         display: none !important;
     }
 
-    /* Remove the complex stacked prisms on mobile entirely */
-    .hero-editorial::before,
+    /* Simple mobile optimized background element */
+    .hero-editorial::before {
+        display: block !important;
+        content: '';
+        position: absolute;
+        top: 20%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(208, 46, 39, 0.08) 0%, rgba(208, 46, 39, 0) 70%);
+        pointer-events: none;
+        z-index: 0;
+        border-radius: 50%;
+        filter: blur(40px);
+        animation: mobilePulse 4s ease-in-out infinite;
+    }
+
     .hero-editorial::after {
         display: none !important;
+    }
+
+    @keyframes mobilePulse {
+
+        0%,
+        100% {
+            transform: translateX(-50%) scale(1);
+            opacity: 0.6;
+        }
+
+        50% {
+            transform: translateX(-50%) scale(1.1);
+            opacity: 0.8;
+        }
     }
 }
 
