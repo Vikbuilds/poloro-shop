@@ -1,6 +1,7 @@
 .quote-section {
     padding: 5rem 2rem;
-    background-color: #fff;
+    background-color: transparent;
+    /* Removed white background */
     min-height: 80vh;
     display: flex;
     align-items: center;
@@ -81,20 +82,9 @@
     color: #1a1a1a;
 }
 
-/* Film Strip Decoration */
+/* Film Strip Decoration - Hidden as requested */
 .film-strip-decoration {
-    position: absolute;
-    top: -20px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: 600px;
-    height: 20px;
-    background:
-        linear-gradient(90deg, #1a1a1a 50%, transparent 50%),
-        linear-gradient(90deg, transparent 50%, #1a1a1a 50%);
-    background-size: 40px 100%;
-    opacity: 0.1;
+    display: none;
 }
 
 @media (max-width: 768px) {

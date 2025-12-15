@@ -34,7 +34,7 @@ const CameraShowcase: React.FC = () => {
                 >
                     {[
                         { label: 'Capture', img: '/feature-1.jpg' },
-                        { label: 'Filter', img: '/feature-2.jpg' },
+                        { label: 'Print', img: '/feature-2.jpg' },
                         { label: 'Keep', img: '/feature-3.jpg' }
                     ].map((item, index) => (
                         <div className="film-frame" key={index}>
