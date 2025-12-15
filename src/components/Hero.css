@@ -316,9 +316,15 @@
 @media (max-width: 768px) {
     .hero-editorial {
         padding: 2rem 1rem;
-        min-height: 80vh;
+        min-height: 85dvh;
+        /* Dynamic viewport height for better centering */
         /* Clean, soft mobile background */
         background: linear-gradient(135deg, #fff 0%, #fdfbf7 100%);
+    }
+
+    /* Reset the negative margin to bring content to true center */
+    .hero-center {
+        margin-top: 0;
     }
 
     .hero-nav {
