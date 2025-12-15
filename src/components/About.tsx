@@ -17,23 +17,7 @@ const About: React.FC = () => {
                     Our mission is to bring the magic of instant photography to your browser — no film, no waiting,
                     just beautiful, shareable memories in seconds.
                 </p>
-                <div className="about-features">
-                    <div className="about-feature">
-                        <span className="feature-icon">📸</span>
-                        <h3>Capture</h3>
-                        <p>Take photos directly in your browser</p>
-                    </div>
-                    <div className="about-feature">
-                        <span className="feature-icon">🎨</span>
-                        <h3>Filter</h3>
-                        <p>Apply vintage filters instantly</p>
-                    </div>
-                    <div className="about-feature">
-                        <span className="feature-icon">💾</span>
-                        <h3>Keep</h3>
-                        <p>Download and share your creations</p>
-                    </div>
-                </div>
+                {/* Features section removed as requested */}
             </div>
         </section>
     );

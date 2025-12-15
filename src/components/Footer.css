@@ -135,6 +135,29 @@
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
 }
 
+/* Watermark */
+.footer-watermark {
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+    color: #888;
+}
+
+.techy-name {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    border-bottom: 2px dotted #888;
+    padding-bottom: 2px;
+    margin-left: 0.3rem;
+    color: #555;
+    transition: all 0.3s ease;
+}
+
+.techy-name:hover {
+    color: #000;
+    border-color: #000;
+}
+
 /* Copyright */
 .footer-copyright {
     border-top: 1px solid #eee;

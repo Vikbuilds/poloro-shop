@@ -31,9 +31,9 @@ const Footer: React.FC = () => {
 
                 {/* Simple links row */}
                 <div className="footer-links-row">
-                    <a href="/">Home</a>
+                    <Link to="/">Home</Link>
                     <span className="dot">•</span>
-                    <a href="/about">About</a>
+                    <Link to="/about">About</Link>
                     <span className="dot">•</span>
                     <a href="#how-it-works">How it works</a>
                     <span className="dot">•</span>
@@ -44,15 +44,23 @@ const Footer: React.FC = () => {
 
                 {/* Social buttons */}
                 <div className="footer-social">
-                    <a href="#" className="social-btn" aria-label="Instagram">
+                    <a href="https://instagram.com/poloro.xyz" target="_blank" rel="noreferrer" className="social-btn" aria-label="Instagram">
                         <Instagram size={20} />
                     </a>
+                    {/* Twitter and Email removed or kept? User only asked to add Instagram, but didn't say remove others. I'll ask keep them but update Instagram.
+                       Wait, current code has placeholder href="#". I will replace the first one.
+                     */}
                     <a href="#" className="social-btn" aria-label="Twitter">
                         <Twitter size={20} />
                     </a>
                     <a href="#" className="social-btn" aria-label="Email">
                         <Mail size={20} />
                     </a>
+                </div>
+
+                {/* Watermark */}
+                <div className="footer-watermark">
+                    builtby <span className="techy-name">Vikas acharya</span>
                 </div>
 
                 {/* Copyright */}
