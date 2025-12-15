@@ -268,8 +268,13 @@
         padding: 2rem 1rem;
         min-height: 100dvh;
         /* Dynamic viewport height for better centering */
-        /* Clean, soft mobile background */
-        background: linear-gradient(135deg, #fff 0%, #fdfbf7 100%);
+        /* Clean, soft mobile background with grid */
+        background-color: #fff;
+        background-image:
+            linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+            linear-gradient(135deg, #fff 0%, #fdfbf7 100%);
+        background-size: 30px 30px, 30px 30px, 100% 100%;
     }
 
     /* Reset the negative margin to bring content to true center and scale slightly */
