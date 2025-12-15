@@ -406,6 +406,8 @@
   }
 
   body {
-    background-size: 100% 300px;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
   }
 }
