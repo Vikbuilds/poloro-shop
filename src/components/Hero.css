@@ -319,7 +319,8 @@
         min-height: 100dvh;
         /* Dynamic viewport height for better centering */
         /* Clean, soft mobile background */
-        background: linear-gradient(135deg, #fff 0%, #fdfbf7 100%);
+        /* Clean, soft mobile background */
+        background: radial-gradient(circle at center, rgba(229, 57, 53, 0.08) 0%, #faf9f6 70%);
     }
 
     /* Reset the negative margin to bring content to true center and scale slightly */

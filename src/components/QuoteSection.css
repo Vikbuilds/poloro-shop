@@ -91,7 +91,8 @@
     .quote-section {
         padding: 1.5rem 1rem 3rem 1rem;
         min-height: auto;
-        background-color: var(--color-bg);
+        /* Radial gradient spotlight effect */
+        background: radial-gradient(circle at center, rgba(229, 57, 53, 0.08) 0%, var(--color-bg) 70%);
     }
 
     .quote-headline {
