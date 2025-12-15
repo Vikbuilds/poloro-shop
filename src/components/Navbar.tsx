@@ -14,12 +14,19 @@ const Navbar: React.FC = () => {
         setIsMenuOpen(false);
     };
 
+    const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+        if (window.innerWidth <= 768) {
+            e.preventDefault();
+            toggleMenu();
+        } else {
+            closeMenu();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
     // Helper to determine if we should scroll or navigate
     const handleScrollLink = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
         if (location.pathname === '/' || location.pathname === '/app') {
-            // If on home page, prevent default navigation and scroll
-            // Note: /app check added just in case, though usually /app is separate.
-            // Actually, if we are on '/', we can scroll.
             if (location.pathname === '/') {
                 e.preventDefault();
                 const element = document.getElementById(id);
@@ -28,7 +35,6 @@ const Navbar: React.FC = () => {
                     closeMenu();
                 }
             }
-            // If on /about, normal navigation to /#id works automatically so simple <a> is fine if href="/#id"
         }
     };
 
@@ -36,15 +42,10 @@ const Navbar: React.FC = () => {
         <nav className="navbar">
             <div className={`nav-pill ${isMenuOpen ? 'open' : ''}`}>
                 <div className="nav-header">
-                    <Link to="/" className="logo-link" onClick={closeMenu}>
+                    <Link to="/" className="logo-link" onClick={handleLogoClick}>
                         <img src="/poloro-logo.png" alt="Poloro Logo" className="logo-img" />
                     </Link>
-
-                    <button className="hamburger-btn" onClick={toggleMenu} aria-label="Toggle menu">
-                        <span className="bar"></span>
-                        <span className="bar"></span>
-                        <span className="bar"></span>
-                    </button>
+                    {/* Hamburger removed as logo acts as toggle */}
                 </div>
 
                 <div className={`nav-links-container ${isMenuOpen ? 'show' : ''}`}>
