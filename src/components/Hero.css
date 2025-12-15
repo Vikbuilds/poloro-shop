@@ -380,15 +380,9 @@
         font-size: 0.85rem;
     }
 
-    /* Doodles: Clearly visible on proper z-index */
+    /* Doodles: Hidden on mobile as requested */
     .float-item {
-        display: block !important;
-        transform: scale(0.45) !important;
-        opacity: 0.85;
-        /* Increased visibility */
-        pointer-events: none;
-        z-index: 5;
-        /* Ensure they sit on top */
+        display: none !important;
     }
 
     .item-1 {
