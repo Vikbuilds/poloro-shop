@@ -43,7 +43,7 @@
     --polaroid-white: 40 30% 98%;
     --lens-silver: 0 0% 70%;
     --timestamp-ink: 0 0% 20%;
-    
+
     /* Rainbow stripe */
     --rainbow-red: 4 82% 56%;
     --rainbow-orange: 25 95% 55%;
@@ -119,49 +119,44 @@
 }
 
 @layer utilities {
+
   /* Camera body gradient */
   .camera-body-gradient {
-    background: linear-gradient(
-      180deg,
-      hsl(var(--camera-body-light)) 0%,
-      hsl(var(--camera-body)) 30%,
-      hsl(var(--camera-body)) 100%
-    );
+    background: linear-gradient(180deg,
+        hsl(var(--camera-body-light)) 0%,
+        hsl(var(--camera-body)) 30%,
+        hsl(var(--camera-body)) 100%);
   }
 
   /* Lens metallic ring */
   .lens-ring {
-    background: linear-gradient(
-      135deg,
-      hsl(0 0% 85%) 0%,
-      hsl(0 0% 50%) 25%,
-      hsl(0 0% 75%) 50%,
-      hsl(0 0% 45%) 75%,
-      hsl(0 0% 70%) 100%
-    );
+    background: linear-gradient(135deg,
+        hsl(0 0% 85%) 0%,
+        hsl(0 0% 50%) 25%,
+        hsl(0 0% 75%) 50%,
+        hsl(0 0% 45%) 75%,
+        hsl(0 0% 70%) 100%);
   }
 
   /* Rainbow stripe */
   .rainbow-stripe {
-    background: linear-gradient(
-      180deg,
-      hsl(var(--rainbow-red)) 0%,
-      hsl(var(--rainbow-red)) 20%,
-      hsl(var(--rainbow-orange)) 20%,
-      hsl(var(--rainbow-orange)) 40%,
-      hsl(var(--rainbow-yellow)) 40%,
-      hsl(var(--rainbow-yellow)) 60%,
-      hsl(var(--rainbow-green)) 60%,
-      hsl(var(--rainbow-green)) 80%,
-      hsl(var(--rainbow-blue)) 80%,
-      hsl(var(--rainbow-blue)) 100%
-    );
+    background: linear-gradient(180deg,
+        hsl(var(--rainbow-red)) 0%,
+        hsl(var(--rainbow-red)) 20%,
+        hsl(var(--rainbow-orange)) 20%,
+        hsl(var(--rainbow-orange)) 40%,
+        hsl(var(--rainbow-yellow)) 40%,
+        hsl(var(--rainbow-yellow)) 60%,
+        hsl(var(--rainbow-green)) 60%,
+        hsl(var(--rainbow-green)) 80%,
+        hsl(var(--rainbow-blue)) 80%,
+        hsl(var(--rainbow-blue)) 100%);
   }
 
   /* Polaroid paper texture */
   .polaroid-texture {
     background: hsl(var(--polaroid-white));
-    box-shadow: 
+    box-shadow:
       0 2px 4px hsla(0 0% 0% / 0.08),
       0 8px 24px hsla(0 0% 0% / 0.12),
       inset 0 0 0 1px hsla(0 0% 0% / 0.02);
@@ -176,13 +171,13 @@
 
   /* Shutter button glow */
   .shutter-glow {
-    box-shadow: 
+    box-shadow:
       0 4px 12px hsla(var(--shutter-red) / 0.4),
       0 0 0 3px hsla(var(--shutter-red) / 0.1);
   }
 
   .shutter-glow:hover {
-    box-shadow: 
+    box-shadow:
       0 6px 20px hsla(var(--shutter-red) / 0.5),
       0 0 0 4px hsla(var(--shutter-red) / 0.15);
   }
@@ -190,9 +185,17 @@
 
 /* Keyframes */
 @keyframes shutter-press {
-  0% { transform: scale(1); }
-  50% { transform: scale(0.92); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(0.92);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 
 @keyframes paper-eject {
@@ -200,10 +203,12 @@
     transform: translateY(-60px) rotate(-2deg);
     opacity: 0;
   }
+
   60% {
     transform: translateY(10px) rotate(-0.5deg);
     opacity: 1;
   }
+
   100% {
     transform: translateY(0) rotate(-1.2deg);
     opacity: 1;
@@ -214,6 +219,7 @@
   0% {
     transform: translateY(-100%);
   }
+
   100% {
     transform: translateY(0) rotate(-1deg);
   }
@@ -224,22 +230,27 @@
     opacity: 0.05;
     filter: grayscale(1) brightness(1.4);
   }
+
   20% {
     opacity: 0.25;
     filter: grayscale(0.95) brightness(1.35);
   }
+
   35% {
     opacity: 0.45;
     filter: grayscale(0.8) brightness(1.25);
   }
+
   55% {
     opacity: 0.7;
     filter: grayscale(0.4) brightness(1.1);
   }
+
   80% {
     opacity: 0.9;
     filter: grayscale(0.1) brightness(1.0);
   }
+
   100% {
     opacity: 1;
     filter: grayscale(0) brightness(1) sepia(0.08) saturate(1.1);
@@ -247,8 +258,13 @@
 }
 
 @keyframes grain-appear {
-  0% { opacity: 0; }
-  100% { opacity: 0.2; }
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0.2;
+  }
 }
 
 @keyframes fade-in-up {
@@ -256,6 +272,7 @@
     opacity: 0;
     transform: translateY(10px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -263,15 +280,31 @@
 }
 
 @keyframes flash-effect {
-  0% { opacity: 0; }
-  10% { opacity: 0.8; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 0.8;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes camera-flip {
-  0% { transform: perspective(800px) rotateY(0deg); }
-  50% { transform: perspective(800px) rotateY(90deg); }
-  100% { transform: perspective(800px) rotateY(0deg); }
+  0% {
+    transform: perspective(800px) rotateY(0deg);
+  }
+
+  50% {
+    transform: perspective(800px) rotateY(90deg);
+  }
+
+  100% {
+    transform: perspective(800px) rotateY(0deg);
+  }
 }
 
 .animate-shutter-press {
@@ -306,4 +339,73 @@
 
 .animate-polaroid-emerge {
   animation: polaroid-emerge 2800ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@layer base {
+  :root {
+    /* Merged Landing Page Variables */
+    --font-serif: 'Playfair Display', serif;
+    --font-sans: 'Inter', sans-serif;
+
+    --color-bg: #faf9f6;
+    --color-surface: #ffffff;
+    --color-text-primary: #111111;
+    --color-text-secondary: #555555;
+    --color-accent: #e11d48;
+  }
+
+  /* Landing Page Global Overrides */
+  body {
+    background: radial-gradient(circle at 50% 0%,
+        rgba(220, 38, 38, 0.15) 0%,
+        rgba(234, 88, 12, 0.15) 10%,
+        rgba(250, 204, 21, 0.15) 20%,
+        rgba(22, 163, 74, 0.15) 30%,
+        rgba(37, 99, 235, 0.15) 40%,
+        #faf9f6 70%);
+    background-attachment: fixed;
+    /* Ensure background size override from landing page logic */
+    background-size: cover;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+}
+
+/* Landing Page Component Styles */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 1.25rem;
+  }
+
+  h1 {
+    font-size: 2rem !important;
+  }
+
+  h2 {
+    font-size: 1.75rem !important;
+  }
+
+  h3 {
+    font-size: 1.25rem !important;
+  }
+
+  body {
+    background-size: 100% 300px;
+  }
 }

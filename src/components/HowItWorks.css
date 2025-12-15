@@ -1,0 +1,122 @@
+.how-it-works {
+    padding: 5rem 0;
+    background-color: var(--color-bg);
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.hiw-header {
+    margin-bottom: 5rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.hiw-header h2 {
+    font-family: var(--font-serif);
+    font-size: 3rem;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+}
+
+.hiw-line {
+    height: 1px;
+    background: #ddd;
+    width: 100%;
+}
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4rem;
+}
+
+.step-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.how-it-works.animate-in .step-card {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.how-it-works.animate-in .step-card:nth-child(1) {
+    transition-delay: 0.2s;
+}
+
+.how-it-works.animate-in .step-card:nth-child(2) {
+    transition-delay: 0.6s;
+}
+
+.how-it-works.animate-in .step-card:nth-child(3) {
+    transition-delay: 1s;
+}
+
+.hiw-header {
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.how-it-works.animate-in .hiw-header {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.hiw-line {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.8s ease 0.3s;
+}
+
+.how-it-works.animate-in .hiw-line {
+    transform: scaleX(1);
+}
+
+.step-number {
+    font-family: var(--font-serif);
+    font-size: 4rem;
+    color: #e1e1e1;
+    font-weight: 400;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+}
+
+.step-title {
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--color-text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.step-desc {
+    font-family: var(--font-sans);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    font-size: 1rem;
+    max-width: 300px;
+}
+
+@media (max-width: 900px) {
+    .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+    }
+
+    .hiw-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .hiw-header h2 {
+        font-size: 2.5rem;
+    }
+}

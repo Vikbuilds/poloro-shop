@@ -1,0 +1,124 @@
+.quote-section {
+    padding: 5rem 2rem;
+    background-color: #fff;
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.quote-container {
+    max-width: 800px;
+    width: 100%;
+    text-align: center;
+}
+
+.quote-headline {
+    font-family: var(--font-serif);
+    font-size: 5rem;
+    line-height: 0.9;
+    color: #1a1a1a;
+    margin-bottom: 4rem;
+    letter-spacing: -0.04em;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.quote-headline.fade-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.rainbow-bar {
+    width: 200px;
+    height: 12px;
+    margin-top: 1.5rem;
+    background: linear-gradient(90deg,
+            #d02e27 20%,
+            #f28e1c 20% 40%,
+            #ffdc00 40% 60%,
+            #3ba546 60% 80%,
+            #0486c7 80%);
+    opacity: 0;
+    transform: scaleX(0);
+    transition: opacity 0.6s ease 0.4s, transform 0.6s ease 0.4s;
+}
+
+.rainbow-bar.fade-in {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+.quote-body {
+    position: relative;
+    padding: 2rem;
+}
+
+.scrolling-text {
+    font-family: var(--font-serif);
+    font-size: 2.5rem;
+    line-height: 1.4;
+    color: #ddd;
+    /* Ghost text color */
+    transition: color 0.3s;
+}
+
+.word {
+    opacity: 0.2;
+    transition: opacity 0.5s ease, color 0.5s ease;
+    display: inline-block;
+    margin-right: 0.25em;
+}
+
+.word.revealed {
+    opacity: 1;
+    color: #1a1a1a;
+}
+
+/* Film Strip Decoration */
+.film-strip-decoration {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 600px;
+    height: 20px;
+    background:
+        linear-gradient(90deg, #1a1a1a 50%, transparent 50%),
+        linear-gradient(90deg, transparent 50%, #1a1a1a 50%);
+    background-size: 40px 100%;
+    opacity: 0.1;
+}
+
+@media (max-width: 768px) {
+    .quote-section {
+        padding: 3rem 1rem;
+        min-height: auto;
+    }
+
+    .quote-headline {
+        font-size: 2.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .rainbow-bar {
+        width: 150px;
+        height: 8px;
+    }
+
+    .scrolling-text {
+        font-size: 1.4rem;
+        line-height: 1.5;
+    }
+
+    .quote-body {
+        padding: 1rem;
+    }
+}
