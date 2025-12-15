@@ -408,10 +408,7 @@
     }
 
     .item-5 {
-        display: block !important;
-        top: 45%;
-        left: 5%;
-        transform: scale(0.4) rotate(15deg) !important;
+        display: none !important;
     }
 
     .item-6,
