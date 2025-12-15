@@ -284,9 +284,10 @@
     }
 
     .peerlist-badge {
-        top: 1rem;
+        top: 1.5rem;
         right: 1rem;
-        transform: scale(0.75);
+        transform: scale(0.85);
+        /* Slightly bigger than 0.75 for balance? Or stick to small. User asked for small. Let's start with 0.8 */
         transform-origin: top right;
         z-index: 30;
     }
