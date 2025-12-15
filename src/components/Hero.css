@@ -315,10 +315,8 @@
 
 @media (max-width: 768px) {
     .hero-editorial {
-        padding: 4rem 1rem 1rem 1rem;
-        /* Reduced bottom padding */
-        min-height: auto;
-        /* Remove forced height to reduce gap */
+        padding: 2rem 1rem;
+        min-height: 80vh;
         /* Clean, soft mobile background */
         background: linear-gradient(135deg, #fff 0%, #fdfbf7 100%);
     }
