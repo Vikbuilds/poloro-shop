@@ -60,7 +60,7 @@ const Footer: React.FC = () => {
 
                 {/* Watermark */}
                 <div className="footer-watermark">
-                    builtby <span className="techy-name">Vikas acharya</span>
+                    builtby <a href="https://bento.me/vikasacharya" target="_blank" rel="noreferrer" className="techy-name">Vikas acharya</a>
                 </div>
 
                 {/* Copyright */}
