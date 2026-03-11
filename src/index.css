@@ -117,25 +117,107 @@
     font-family: 'Caveat', cursive;
   }
 }
-
 @layer utilities {
+  /* OP-CAM Body (Light Grey) */
+  .op-cam-body {
+    background: #e5e7e8;
+    box-shadow: 
+      inset 0 0.5px 1px rgba(255, 255, 255, 0.8),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.05),
+      0 10px 30px rgba(0, 0, 0, 0.1);
+    border: 1px solid #d1d5db;
+  }
 
-  /* Camera body gradient */
-  .camera-body-gradient {
-    background: linear-gradient(180deg,
-        hsl(var(--camera-body-light)) 0%,
-        hsl(var(--camera-body)) 30%,
-        hsl(var(--camera-body)) 100%);
+  /* OP-CAM Printer Base (3D Box effect) */
+  .op-cam-printer-base {
+    background: linear-gradient(180deg, #d1d5db 0%, #e5e7e8 15%, #e5e7e8 100%);
+    box-shadow: 
+      0 10px 30px rgba(0, 0, 0, 0.1),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+    position: relative;
+    border: 1px solid #d1d5db;
+    border-top: none;
+  }
+
+  /* 3D Angled Printer Top */
+  .op-cam-printer-angle {
+    background: #d1d5db;
+    clip-path: polygon(10% 0, 90% 0, 100% 100%, 0% 100%);
+    width: 100%;
+    height: 50px;
+  }
+
+  /* Orange OP-CAM Badge */
+  .op-cam-badge {
+    background: #ff5500;
+    color: white;
+    font-family: 'Inter', monospace;
+    font-weight: 800;
+    box-shadow: 0 2px 4px rgba(255, 85, 0, 0.3);
+  }
+
+  /* Screws / Dots */
+  .screw-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #9ca3af;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.3), 0 1px 1px rgba(255,255,255,0.8);
+  }
+
+  /* Flash window glass effect */
+  .flash-glass {
+    background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(200, 200, 210, 0.2) 40%,
+      rgba(100, 100, 120, 0.1) 60%,
+      rgba(255, 255, 255, 0.3) 100%);
+    box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(2px);
   }
 
   /* Lens metallic ring */
   .lens-ring {
-    background: linear-gradient(135deg,
-        hsl(0 0% 85%) 0%,
-        hsl(0 0% 50%) 25%,
-        hsl(0 0% 75%) 50%,
-        hsl(0 0% 45%) 75%,
-        hsl(0 0% 70%) 100%);
+    /* Highly polished aluminum/steel look */
+    background: conic-gradient(
+        from 0deg,
+        #cccccc 0%,
+        #ffffff 15%,
+        #888888 30%,
+        #444444 45%,
+        #ffffff 60%,
+        #aaaaaa 75%,
+        #333333 90%,
+        #cccccc 100%
+      );
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.8),
+      inset 0 -1px 3px rgba(0, 0, 0, 0.6),
+      0 4px 10px rgba(0, 0, 0, 0.8),
+      0 2px 4px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+  }
+
+  /* Inner lens bezel rings */
+  .lens-bezel-inner {
+    background: repeating-radial-gradient(
+      circle at center,
+      #111 0px,
+      #222 1px,
+      #050505 2px,
+      #111 3px
+    );
+  }
+
+  /* Lens coating reflection */
+  .lens-coating {
+    background: radial-gradient(
+      ellipse at 30% 30%,
+      rgba(100, 200, 255, 0.2) 0%,
+      rgba(200, 100, 255, 0.1) 40%,
+      transparent 70%
+    );
+    mix-blend-mode: screen;
   }
 
   /* Rainbow stripe */
@@ -151,6 +233,10 @@
         hsl(var(--rainbow-green)) 80%,
         hsl(var(--rainbow-blue)) 80%,
         hsl(var(--rainbow-blue)) 100%);
+    box-shadow: 
+      inset 0px 2px 4px rgba(0, 0, 0, 0.3),
+      inset 0px -1px 2px rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.2);
   }
 
   /* Polaroid paper texture */
@@ -169,17 +255,25 @@
     mix-blend-mode: multiply;
   }
 
-  /* Shutter button glow */
-  .shutter-glow {
-    box-shadow:
-      0 4px 12px hsla(var(--shutter-red) / 0.4),
-      0 0 0 3px hsla(var(--shutter-red) / 0.1);
+  /* OP-CAM Action Buttons */
+  .op-cam-btn {
+    background: white;
+    box-shadow: 
+      0 2px 5px rgba(0,0,0,0.1),
+      inset 0 -2px 5px rgba(0,0,0,0.05);
+  }
+  
+  .op-cam-btn:active {
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+    transform: scale(0.96);
   }
 
-  .shutter-glow:hover {
-    box-shadow:
-      0 6px 20px hsla(var(--shutter-red) / 0.5),
-      0 0 0 4px hsla(var(--shutter-red) / 0.15);
+  .op-cam-shutter-dot {
+    background: #ff5500;
+  }
+  
+  .op-cam-secondary-dot {
+    background: #4b5563;
   }
 }
 
@@ -217,7 +311,11 @@
 
 @keyframes polaroid-emerge {
   0% {
-    transform: translateY(-100%);
+    transform: translateY(-110%);
+  }
+
+  10% {
+    transform: translateY(-90%);
   }
 
   100% {

@@ -1,4 +1,4 @@
-export type FilterType = 'none' | 'vintage' | 'faded' | 'highcontrast';
+export type FilterType = 'none' | 'vintage' | 'faded' | 'highcontrast' | 'bw';
 
 export interface FilterOption {
   id: FilterType;
@@ -11,6 +11,7 @@ export const FILTER_OPTIONS: FilterOption[] = [
   { id: 'vintage', name: 'Vintage', description: 'Aged film look' },
   { id: 'faded', name: 'Faded', description: 'Sun-bleached memories' },
   { id: 'highcontrast', name: 'High Contrast', description: 'Bold and dramatic' },
+  { id: 'bw', name: 'B&W', description: 'Classic black and white' },
 ];
 
 export const applyPolaroidFilter = (
@@ -32,6 +33,9 @@ export const applyPolaroidFilter = (
       break;
     case 'highcontrast':
       applyHighContrastFilter(data, flashEnabled);
+      break;
+    case 'bw':
+      applyBWFilter(data, flashEnabled);
       break;
   }
 };
@@ -130,6 +134,35 @@ const applyHighContrastFilter = (data: Uint8ClampedArray, flashEnabled: boolean)
     data[i] = Math.min(255, gray + (data[i] - gray) * 1.4);
     data[i + 1] = Math.min(255, gray + (data[i + 1] - gray) * 1.4);
     data[i + 2] = Math.min(255, gray + (data[i + 2] - gray) * 1.4);
+    
+    if (flashEnabled) {
+      data[i] = Math.min(255, data[i] * 1.1);
+      data[i + 1] = Math.min(255, data[i + 1] * 1.1);
+      data[i + 2] = Math.min(255, data[i + 2] * 1.1);
+    }
+  }
+};
+
+// Black & White - full desaturation with slight contrast boost
+const applyBWFilter = (data: Uint8ClampedArray, flashEnabled: boolean) => {
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    
+    // Luminance-weighted grayscale
+    const gray = r * 0.299 + g * 0.587 + b * 0.114;
+    
+    // Slight contrast S-curve
+    const normalized = gray / 255;
+    const contrasted = normalized < 0.5
+      ? 2 * normalized * normalized
+      : 1 - 2 * (1 - normalized) * (1 - normalized);
+    const final = contrasted * 255;
+    
+    data[i] = final;
+    data[i + 1] = final;
+    data[i + 2] = final;
     
     if (flashEnabled) {
       data[i] = Math.min(255, data[i] * 1.1);

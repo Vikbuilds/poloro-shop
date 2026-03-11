@@ -182,10 +182,11 @@ export async function downloadGalleryAsCollage(
   }
   
   // Download
-  const link = document.createElement('a');
-  link.href = canvas.toDataURL('image/jpeg', 0.95);
-  link.download = `poloro-collage-${format(new Date(), 'yyyy-MM-dd')}.jpg`;
-  link.click();
+  const { downloadImageAsJpeg } = await import('@/utils/download');
+  await downloadImageAsJpeg(
+    canvas.toDataURL('image/jpeg', 0.95),
+    `poloro-collage-${format(new Date(), 'yyyy-MM-dd')}.jpg`
+  );
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {

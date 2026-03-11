@@ -10,56 +10,108 @@ export const useCameraSounds = () => {
     return audioContextRef.current;
   }, []);
 
+  /** Trigger haptic vibration (safe no-op on unsupported devices) */
+  const vibrate = useCallback((pattern: number | number[]) => {
+    try {
+      if ('vibrate' in navigator) {
+        navigator.vibrate(pattern);
+      }
+    } catch {
+      // silently ignore — not all browsers support vibration
+    }
+  }, []);
+
   const playShutterSound = useCallback(() => {
-    const audioContext = getAudioContext();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
+    const ctx = getAudioContext();
+    const now = ctx.currentTime;
 
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
+    // --- Layer 1: Sharp mechanical click ---
+    const clickOsc = ctx.createOscillator();
+    const clickGain = ctx.createGain();
+    clickOsc.connect(clickGain);
+    clickGain.connect(ctx.destination);
 
-    // Sharp, quick click sound
-    oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.05);
-    
-    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+    clickOsc.frequency.setValueAtTime(1800, now);
+    clickOsc.frequency.exponentialRampToValueAtTime(200, now + 0.03);
+    clickGain.gain.setValueAtTime(0.4, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    clickOsc.start(now);
+    clickOsc.stop(now + 0.04);
 
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.05);
-  }, [getAudioContext]);
+    // --- Layer 2: Low thump (body resonance) ---
+    const thumpOsc = ctx.createOscillator();
+    const thumpGain = ctx.createGain();
+    thumpOsc.connect(thumpGain);
+    thumpGain.connect(ctx.destination);
+
+    thumpOsc.type = 'sine';
+    thumpOsc.frequency.setValueAtTime(80, now + 0.01);
+    thumpOsc.frequency.exponentialRampToValueAtTime(40, now + 0.08);
+    thumpGain.gain.setValueAtTime(0.25, now + 0.01);
+    thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    thumpOsc.start(now + 0.01);
+    thumpOsc.stop(now + 0.09);
+
+    // --- Layer 3: Noise burst (shutter blade) ---
+    const bufferSize = ctx.sampleRate * 0.03;
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = (Math.random() * 2 - 1) * 0.15;
+    }
+    const noise = ctx.createBufferSource();
+    const noiseGain = ctx.createGain();
+    const noiseFilter = ctx.createBiquadFilter();
+    noise.buffer = noiseBuffer;
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(3000, now);
+    noiseGain.gain.setValueAtTime(0.3, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+    noise.start(now);
+    noise.stop(now + 0.03);
+
+    // 📳 Haptic: short crisp tap
+    vibrate(15);
+  }, [getAudioContext, vibrate]);
 
   const playPaperEjectionSound = useCallback(() => {
-    const audioContext = getAudioContext();
-    
+    const ctx = getAudioContext();
+    const now = ctx.currentTime;
+
     // Create a mechanical whirring sound
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    const filterNode = audioContext.createBiquadFilter();
+    const oscillator = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+    const filterNode = ctx.createBiquadFilter();
 
     oscillator.connect(filterNode);
     filterNode.connect(gainNode);
-    gainNode.connect(audioContext.destination);
+    gainNode.connect(ctx.destination);
 
     // Mechanical motor sound
     oscillator.type = 'sawtooth';
-    oscillator.frequency.setValueAtTime(80, audioContext.currentTime);
-    oscillator.frequency.linearRampToValueAtTime(120, audioContext.currentTime + 0.4);
-    oscillator.frequency.linearRampToValueAtTime(60, audioContext.currentTime + 0.8);
+    oscillator.frequency.setValueAtTime(80, now);
+    oscillator.frequency.linearRampToValueAtTime(120, now + 0.4);
+    oscillator.frequency.linearRampToValueAtTime(60, now + 0.8);
 
     filterNode.type = 'lowpass';
-    filterNode.frequency.setValueAtTime(800, audioContext.currentTime);
-    filterNode.frequency.linearRampToValueAtTime(1200, audioContext.currentTime + 0.4);
-    filterNode.frequency.linearRampToValueAtTime(600, audioContext.currentTime + 0.8);
+    filterNode.frequency.setValueAtTime(800, now);
+    filterNode.frequency.linearRampToValueAtTime(1200, now + 0.4);
+    filterNode.frequency.linearRampToValueAtTime(600, now + 0.8);
 
-    gainNode.gain.setValueAtTime(0, audioContext.currentTime);
-    gainNode.gain.linearRampToValueAtTime(0.15, audioContext.currentTime + 0.05);
-    gainNode.gain.linearRampToValueAtTime(0.12, audioContext.currentTime + 0.4);
-    gainNode.gain.linearRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+    gainNode.gain.setValueAtTime(0, now);
+    gainNode.gain.linearRampToValueAtTime(0.15, now + 0.05);
+    gainNode.gain.linearRampToValueAtTime(0.12, now + 0.4);
+    gainNode.gain.linearRampToValueAtTime(0.01, now + 0.8);
 
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.85);
-  }, [getAudioContext]);
+    oscillator.start(now);
+    oscillator.stop(now + 0.85);
+
+    // 📳 Haptic: mechanical rumble pattern (vibrate-pause-vibrate)
+    vibrate([30, 50, 20, 40, 15]);
+  }, [getAudioContext, vibrate]);
 
   return { playShutterSound, playPaperEjectionSound };
 };

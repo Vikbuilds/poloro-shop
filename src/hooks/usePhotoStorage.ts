@@ -6,11 +6,13 @@ export interface Photo {
   polaroidUrl: string;
   timestamp: Date;
   caption?: string;
+  type?: 'polaroid' | 'booth';
+  boothPhotos?: string[]; // raw frames for booth strips
 }
 
 const DB_NAME = 'poloro-photos-db';
 const STORE_NAME = 'photos';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 function openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
