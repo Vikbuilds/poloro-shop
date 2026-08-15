@@ -1,10 +1,8 @@
 import { useState, useRef, useCallback } from 'react';
 import { CameraLens } from './CameraLens';
 import { ShutterButton } from './ShutterButton';
-import { CameraControls } from './CameraControls';
 import { PolaroidPhoto } from './PolaroidPhoto';
 import { PhotoGallery } from './PhotoGallery';
-import { FilterSelector } from './FilterSelector';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useCameraSounds } from '@/hooks/useCameraSounds';
@@ -205,10 +203,20 @@ export function PolaroidCamera() {
     const video = videoRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    canvas.width = video.videoWidth || 640;
-    canvas.height = video.videoHeight || 480;
+    if (!ctx) {
+      setIsCapturing(false);
+      return;
+    }
+    const width = video.videoWidth || 640;
+    const height = video.videoHeight || 480;
+    canvas.width = width;
+    canvas.height = height;
     ctx.drawImage(video, 0, 0);
+
+    if (width === 0 || height === 0) {
+      setIsCapturing(false);
+      return;
+    }
 
     // Apply selected Polaroid filter
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -407,7 +415,7 @@ export function PolaroidCamera() {
       {/* --- TOP: CAMERA BODY --- */}
       <div className={cn(
         "relative op-cam-body rounded-xl p-6 w-[88%] aspect-[1/1.05] flex flex-col z-10 mx-auto",
-        "transition-transform duration-[3000ms] ease-out",
+        "transition-transform duration-&lsqb;3000ms&rsqb; ease-out",
         isFlipping && "animate-camera-flip"
       )}>
         {/* Flash overlay */}

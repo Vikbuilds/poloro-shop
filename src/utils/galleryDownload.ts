@@ -36,10 +36,12 @@ async function loadCaveatFont(): Promise<void> {
   }
 }
 
+import poloroLogo from '@/assets/poloro-logo.png';
+
 // Load logo image
 async function loadLogoImage(): Promise<HTMLImageElement | null> {
   try {
-    const img = await loadImage('/src/assets/poloro-logo.png');
+    const img = await loadImage(poloroLogo);
     return img;
   } catch {
     return null;

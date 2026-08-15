@@ -7,46 +7,48 @@ export function getDownloadSafeUrl(dataUrl: string): string {
 }
 
 export function downloadImageAsJpeg(dataUrl: string, filename: string) {
+  if (!dataUrl) return;
+  const finalFilename = filename.match(/\.je?pg$/i) ? filename : `${filename}.jpg`;
+
   try {
-    let blob: Blob;
-
     if (dataUrl.startsWith('data:')) {
-      // Synchronously parse Base64 into a Blob to guarantee exact bytes immediately 
-      // This prevents the OS from truncating massive string payloads in the <a> href attribute
       const arr = dataUrl.split(',');
-      const bstr = atob(arr[1]);
-      let n = bstr.length;
-      const u8arr = new Uint8Array(n);
-      while (n--) {
-        u8arr[n] = bstr.charCodeAt(n);
+      if (arr.length >= 2) {
+        const bstr = atob(arr[1]);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        while (n--) {
+          u8arr[n] = bstr.charCodeAt(n);
+        }
+        
+        const blob = new Blob([u8arr], { type: 'application/octet-stream' });
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = finalFilename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        setTimeout(() => {
+          URL.revokeObjectURL(blobUrl);
+        }, 100);
+        return;
       }
-      
-      // Use application/octet-stream so OS won't try to rename our explicit .jpg extension
-      blob = new Blob([u8arr], { type: 'application/octet-stream' });
-    } else {
-      console.warn('downloadImageAsJpeg expected a dataUrl.');
-      return; 
     }
+  } catch (error) {
+    console.warn('Blob conversion failed, using fallback data URL download:', error);
+  }
 
-    const blobUrl = URL.createObjectURL(blob);
+  // Fallback download method
+  try {
     const link = document.createElement('a');
-    
-    // Ensure filename ends in standard jpg extension
-    const finalFilename = filename.match(/\.je?pg$/i) ? filename : `${filename}.jpg`;
-      
-    link.href = blobUrl;
+    link.href = dataUrl;
     link.download = finalFilename;
-    
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    
-    // Cleanup memory immediately
-    setTimeout(() => {
-      URL.revokeObjectURL(blobUrl);
-    }, 100);
-    
-  } catch (error) {
-    console.error('Failed to parse and download image securely:', error);
+  } catch (err) {
+    console.error('Failed to trigger download:', err);
   }
 }

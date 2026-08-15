@@ -26,8 +26,22 @@ export function CameraLens({ videoRef, facingMode, isCapturing, isActivated, onA
   useEffect(() => {
     if (!isActivated) return;
 
+    let currentStream: MediaStream | null = null;
+
     async function startCamera() {
+      if (!navigator?.mediaDevices?.getUserMedia) {
+        setHasPermission(false);
+        setError('Camera not supported in this browser context');
+        return;
+      }
+
       try {
+        // Stop any active stream first
+        if (videoRef.current?.srcObject) {
+          const activeTracks = (videoRef.current.srcObject as MediaStream).getTracks();
+          activeTracks.forEach(track => track.stop());
+        }
+
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode,
@@ -36,6 +50,7 @@ export function CameraLens({ videoRef, facingMode, isCapturing, isActivated, onA
           },
         });
         
+        currentStream = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
           setHasPermission(true);
@@ -44,13 +59,16 @@ export function CameraLens({ videoRef, facingMode, isCapturing, isActivated, onA
       } catch (err) {
         console.error('Camera access error:', err);
         setHasPermission(false);
-        setError('Camera access denied');
+        setError('Camera access denied or unavailable');
       }
     }
 
     startCamera();
 
     return () => {
+      if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+      }
       if (videoRef.current?.srcObject) {
         const tracks = (videoRef.current.srcObject as MediaStream).getTracks();
         tracks.forEach(track => track.stop());

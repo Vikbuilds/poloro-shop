@@ -51,64 +51,70 @@ export function PhotoStrip({ photos, timestamp, onClose, onStripGenerated }: Pho
       ctx.textAlign = 'center';
       ctx.fillText('POLORO BOOTH', stripWidth / 2, headerHeight - 12);
 
-      // Draw each photo
-      let loadedCount = 0;
-      const images: HTMLImageElement[] = [];
+      // Load all images cleanly
+      const loadPromises = photos.map(photoUrl => {
+        return new Promise<HTMLImageElement | null>(res => {
+          const img = new Image();
+          img.onload = () => res(img);
+          img.onerror = () => res(null);
+          img.src = photoUrl;
+        });
+      });
 
-      photos.forEach((photoUrl, index) => {
-        const img = new Image();
-        img.onload = () => {
-          images[index] = img;
-          loadedCount++;
-          if (loadedCount === photos.length) {
-            // All images loaded, draw them
-            images.forEach((loadedImg, i) => {
-              const y = headerHeight + i * (photoSize * 0.75 + gap);
-              const photoHeight = photoSize * 0.75;
+      Promise.all(loadPromises).then(images => {
+        images.forEach((loadedImg, i) => {
+          const y = headerHeight + i * (photoSize * 0.75 + gap);
+          const photoHeight = photoSize * 0.75;
 
-              // Draw photo with cover behavior
-              const imgAspect = loadedImg.width / loadedImg.height;
-              const frameAspect = photoSize / photoHeight;
-              let drawWidth, drawHeight, drawX, drawY;
-
-              if (imgAspect > frameAspect) {
-                drawHeight = photoHeight;
-                drawWidth = photoHeight * imgAspect;
-                drawX = padding - (drawWidth - photoSize) / 2;
-                drawY = y;
-              } else {
-                drawWidth = photoSize;
-                drawHeight = photoSize / imgAspect;
-                drawX = padding;
-                drawY = y - (drawHeight - photoHeight) / 2;
-              }
-
-              ctx.save();
-              ctx.beginPath();
-              ctx.rect(padding, y, photoSize, photoHeight);
-              ctx.clip();
-              ctx.drawImage(loadedImg, drawX, drawY, drawWidth, drawHeight);
-              ctx.restore();
-            });
-
-            if (includeTimestamp) {
-              // Timestamp
-              ctx.font = '16px Caveat, cursive';
-              ctx.fillStyle = '#2a2a2a';
-              ctx.textAlign = 'left';
-              ctx.fillText(formattedDate, padding + 4, stripHeight - footerHeight + 28);
-
-              // Watermark
-              ctx.font = 'italic 13px Caveat, cursive';
-              ctx.fillStyle = 'rgba(60, 50, 40, 0.4)';
-              ctx.textAlign = 'right';
-              ctx.fillText('Shot on poloro', stripWidth - padding - 4, stripHeight - footerHeight + 28);
-            }
-
-            resolve(canvas.toDataURL('image/jpeg', 0.95));
+          if (!loadedImg) {
+            // Placeholder rectangle if an image failed
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(padding, y, photoSize, photoHeight);
+            return;
           }
-        };
-        img.src = photoUrl;
+
+          // Draw photo with cover behavior
+          const imgAspect = loadedImg.width / loadedImg.height;
+          const frameAspect = photoSize / photoHeight;
+          let drawWidth, drawHeight, drawX, drawY;
+
+          if (imgAspect > frameAspect) {
+            drawHeight = photoHeight;
+            drawWidth = photoHeight * imgAspect;
+            drawX = padding - (drawWidth - photoSize) / 2;
+            drawY = y;
+          } else {
+            drawWidth = photoSize;
+            drawHeight = photoSize / imgAspect;
+            drawX = padding;
+            drawY = y - (drawHeight - photoHeight) / 2;
+          }
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(padding, y, photoSize, photoHeight);
+          ctx.clip();
+          ctx.drawImage(loadedImg, drawX, drawY, drawWidth, drawHeight);
+          ctx.restore();
+        });
+
+        if (includeTimestamp) {
+          // Timestamp
+          ctx.font = '16px Caveat, cursive';
+          ctx.fillStyle = '#2a2a2a';
+          ctx.textAlign = 'left';
+          ctx.fillText(formattedDate, padding + 4, stripHeight - footerHeight + 28);
+
+          // Watermark
+          ctx.font = 'italic 13px Caveat, cursive';
+          ctx.fillStyle = 'rgba(60, 50, 40, 0.4)';
+          ctx.textAlign = 'right';
+          ctx.fillText('Shot on poloro', stripWidth - padding - 4, stripHeight - footerHeight + 28);
+        }
+
+        resolve(canvas.toDataURL('image/jpeg', 0.95));
+      }).catch(() => {
+        resolve(canvas.toDataURL('image/jpeg', 0.95));
       });
     });
   }, [photos, formattedDate]);
