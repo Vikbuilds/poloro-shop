@@ -47,9 +47,6 @@ const Footer: React.FC = () => {
                     <a href="https://instagram.com/poloro.xyz" target="_blank" rel="noreferrer" className="social-btn" aria-label="Instagram">
                         <Instagram size={20} />
                     </a>
-                    {/* Twitter and Email removed or kept? User only asked to add Instagram, but didn't say remove others. I'll ask keep them but update Instagram.
-                       Wait, current code has placeholder href="#". I will replace the first one.
-                     */}
                     <a href="#" className="social-btn" aria-label="Twitter">
                         <Twitter size={20} />
                     </a>
@@ -60,7 +57,7 @@ const Footer: React.FC = () => {
 
                 {/* Watermark */}
                 <div className="footer-watermark">
-                    builtby <a href="https://bento.me/vikasacharya" target="_blank" rel="noreferrer" className="techy-name">Vikas acharya</a>
+                    builtby <a href="https://vikasacharya.me" target="_blank" rel="noreferrer" className="techy-name">Vikas acharya</a>
                 </div>
 
                 {/* Copyright */}
